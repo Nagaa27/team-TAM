@@ -36,6 +36,38 @@ void main() {
       expect(result.processedBy, 'UNO-Q-LOCAL-BRIDGE');
     });
 
+    test('parses the backend-system bridge response shape', () {
+      final result = DemoAnalysisResult.fromResponse({
+        'status': 'success',
+        'mode': 'DEMO',
+        'simulation': true,
+        'request_id': 'demo-request-1',
+        'processed_by': 'BACKEND-BRIDGE -> UNO-Q-GEMINI',
+        'scenario': 'GANODERMA_RISK',
+        'diagnosis': {
+          'scenario': 'GANODERMA_RISK',
+          'summary': 'Simulasi risiko.',
+        },
+        'sensor_telemetry': {'soil_ph': 5.1, 'voc_ppm': 745.2, 'ndvi_raw': 0.48},
+        'recommendation': {
+          'priority': 'HIGH',
+          'summary': 'Simulasi risiko.',
+          'next_step': 'Pemeriksaan visual.',
+          'actions': ['Pemeriksaan visual.', 'Jadwalkan ulang.'],
+          'agronomic_explanation': 'VOC tinggi, NDVI menurun.',
+        },
+        'bridge_latency_ms': 31,
+        'disclaimer': 'SIMULASI SAJA. BUKAN DIAGNOSIS LAPANGAN.',
+      }, expectedRequestId: 'demo-request-1');
+
+      expect(result.primaryCondition, 'GANODERMA_RISK');
+      expect(result.priority, 'HIGH');
+      expect(result.confidence, isNull);
+      expect(result.latencyMs, 31);
+      expect(result.evidence, ['VOC tinggi, NDVI menurun.']);
+      expect(result.recommendedAction, contains('Pemeriksaan visual.'));
+    });
+
     test('rejects a response that is not demo mode', () {
       final body = _successResponse()..['mode'] = 'LIVE';
 
@@ -58,8 +90,7 @@ void main() {
       );
     });
 
-    test('keeps sensor fault free of diagnosis fields', () {
-      final result = DemoAnalysisResult.fromResponse({
+    test('keeps sensor fault free of diagnosis fields', () {      final result = DemoAnalysisResult.fromResponse({
         'status': 'hardware_fault',
         'mode': 'DEMO',
         'request_id': 'demo-request-2',

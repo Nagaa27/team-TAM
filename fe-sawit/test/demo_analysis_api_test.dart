@@ -51,22 +51,25 @@ ResponseBody ok(Map<String, dynamic> body, [int statusCode = 200]) =>
 Map<String, dynamic> successBody(DemoAnalyzeRequest request) => {
   'status': 'success',
   'mode': 'DEMO',
+  'simulation': true,
   'request_id': request.requestId,
-  'processed_by': 'UNO-Q-LOCAL-BRIDGE',
-  'latency_ms': 25,
-  'diagnosis': {
-    'primary_condition': 'GANODERMA_RISK',
-    'confidence': 0.91,
-    'severity_level': 2,
-    'severity_label': 'HIGH_RISK_SIMULATION',
+  'processed_by': 'BACKEND-BRIDGE -> UNO-Q-GEMINI',
+  'scenario': 'GANODERMA_RISK',
+  'diagnosis': {'scenario': 'GANODERMA_RISK', 'summary': 'Simulasi risiko.'},
+  'sensor_telemetry': {'soil_ph': 5.1, 'voc_ppm': 745.2, 'ndvi_raw': 0.48},
+  'recommendation': {
+    'priority': 'HIGH',
+    'summary': 'Simulasi risiko Ganoderma boninense terdeteksi.',
+    'next_step': 'Tandai pohon untuk inspeksi visual.',
+    'actions': ['Tandai pohon untuk inspeksi visual.', 'Jadwalkan verifikasi.'],
+    'agronomic_explanation': 'VOC tinggi dan NDVI menurun.',
   },
-  'evidence': <String>[],
-  'recommended_action': 'review',
-  'disclaimer': 'SIMULATION ONLY.',
+  'bridge_latency_ms': 25,
+  'disclaimer': 'SIMULASI SAJA. BUKAN DIAGNOSIS LAPANGAN.',
 };
 
 void main() {
-  test('posts to /api/demo/analyze and parses a valid response', () async {
+  test('posts to /api/inspections/analyze and parses a valid response', () async {
     final request = buildRequest();
     RequestOptions? captured;
 
@@ -78,10 +81,12 @@ void main() {
     final result = await api.analyze(request.toJson());
 
     expect(captured!.method, 'POST');
-    expect(captured!.uri.path, '/api/demo/analyze');
+    expect(captured!.uri.path, '/api/inspections/analyze');
     expect((captured!.data as Map)['simulation'], isTrue);
     expect(result.primaryCondition, 'GANODERMA_RISK');
-    expect(result.processedBy, 'UNO-Q-LOCAL-BRIDGE');
+    expect(result.priority, 'HIGH');
+    expect(result.processedBy, 'BACKEND-BRIDGE -> UNO-Q-GEMINI');
+    expect(result.latencyMs, 25);
   });
 
   test('maps HTTP 400 to a readable ApiException', () async {

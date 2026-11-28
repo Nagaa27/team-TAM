@@ -80,7 +80,31 @@ Index: `block_id`, `tree_number`, `inspection_timestamp`.
 Perubahan schema berikutnya: naikkan `AppDatabase.schemaVersion` dan tambahkan
 `case` di `_upgradeSchema`.
 
-## Jaringan
+## Jaringan dan integrasi backend
+
+Kontrak mengikuti `backend-system/FLUTTER_INTEGRATION.md`:
+
+| Method | Path | Dipakai di aplikasi |
+|---|---|---|
+| POST | `/api/inspections/analyze` | `DemoAnalysisApi` (Kirim untuk simulasi) |
+| GET | `/api/health` | `BackendHealthApi` (Tes koneksi di Pengaturan) |
+| GET | `/api/inspections/history` | belum dipakai (riwayat memakai SQLite lokal) |
+
+- Base URL dibentuk dari host + port yang diisi pengguna (`EndpointConfig`).
+  Tidak ada IP/port default di kode.
+- Emulator Android: host `10.0.2.2`, port `3000`. HP fisik: IP laptop pada Wi-Fi
+  yang sama, port `3000`. USB: `adb reverse tcp:3000 tcp:3000` lalu host `127.0.0.1`.
+- Timeout: connect 5 s, receive/send 10 s.
+- Hanya HTTP 200 yang dianggap sukses. 400, 401, 502, 503 dipetakan ke pesan
+  yang bisa dibaca presenter; tidak ada hasil palsu saat gagal.
+- Respons divalidasi: `mode` harus `DEMO`, `request_id` harus cocok, dan
+  `diagnosis: null` ditampilkan sebagai gangguan sensor.
+- Cleartext HTTP hanya diaktifkan untuk build **debug** (`android/app/src/debug/AndroidManifest.xml`).
+  Build release tetap memakai kebijakan default Android.
+- Jika backend/UNO Q gagal, hasil hanya ditampilkan setelah pengguna memilih
+  simulasi lokal, dan ditandai `LOCAL_SIMULATION`.
+
+## Aturan demo yang dijaga kode
 
 - Base URL dibentuk dari host + port yang diisi pengguna (`EndpointConfig`).
   Tidak ada IP/port default dan tidak ada endpoint health-check.
