@@ -6,7 +6,9 @@ Middleware/bridge backend (Express.js) yang menghubungkan aplikasi **Flutter** d
 
 ---
 
-## Alur Implementasi Langsung (Flutter ↔ `backend-system` ↔ UNO Q)
+## Alur Real Case (Jika Diterapkan di Lapangan)
+
+> **Catatan:** Diagram di bawah menggambarkan **skenario *real case* saat diterapkan penuh di lapangan** (sensor fisik STM32 + pembacaan sensor live dari UNO Q sudah aktif). Pada **Demo MVP saat ini**, `backend-system` belum membaca sensor tanah fisik secara langsung dan otomatis memakai nilai `soil_ph` / telemetri simulasi sebagai fallback jika endpoint sensor UNO Q belum tersedia.
 
 ```mermaid
 sequenceDiagram
