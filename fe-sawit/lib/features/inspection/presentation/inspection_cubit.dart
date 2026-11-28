@@ -4,6 +4,7 @@ import '../../../core/network/api_client.dart';
 import '../../../core/network/endpoint_config.dart';
 import '../data/demo_analysis_api.dart';
 import '../data/inspection_repository.dart';
+import '../models/demo_analysis_result.dart';
 import '../models/demo_analyze_request.dart';
 import '../models/local_simulation.dart';
 import '../models/processing_source.dart';
@@ -12,10 +13,7 @@ import 'inspection_state.dart';
 /// Drives one inspection at a time. Never invents a result: a local fallback
 /// only runs when the caller explicitly asks for it.
 class InspectionCubit extends Cubit<InspectionState> {
-  InspectionCubit({required InspectionRepository repository, required DemoAnalysisApi Function(EndpointConfig) apiFactory})
-      : _repository = repository,
-        _apiFactory = apiFactory,
-        super(const InspectionState());
+  InspectionCubit(this._repository, this._apiFactory) : super(const InspectionState());
 
   final InspectionRepository _repository;
   final DemoAnalysisApi Function(EndpointConfig endpoint) _apiFactory;

@@ -8,6 +8,7 @@ import '../../../shared/widgets/loading_indicator.dart';
 import '../../../shared/widgets/status_badge.dart';
 import '../../inspection/data/inspection_repository.dart';
 import '../../inspection/models/inspection_record.dart';
+import 'history_detail_page.dart';
 
 /// Read-only local history. Never contacts the device.
 class HistoryPage extends StatefulWidget {
