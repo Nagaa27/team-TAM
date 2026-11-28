@@ -283,3 +283,135 @@ class _TelemetryCard extends StatelessWidget {
   }
 }
 
+
+class _JsonAccordion extends StatelessWidget {
+  const _JsonAccordion({
+    required this.payloadJson,
+    required this.expanded,
+    required this.onToggle,
+    required this.onCopy,
+  });
+
+  final String payloadJson;
+  final bool expanded;
+  final VoidCallback onToggle;
+  final VoidCallback onCopy;
+
+  static final _actionStyle = TextButton.styleFrom(
+    minimumSize: const Size(0, 32),
+    padding: const EdgeInsets.symmetric(horizontal: 8),
+    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+    foregroundColor: AppColors.primary,
+    textStyle: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800, letterSpacing: 0.4),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    return AppCard(
+      padding: EdgeInsets.zero,
+      onTap: onToggle,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 10, 8, 10),
+            child: Row(
+              children: [
+                Container(
+                  height: 34,
+                  width: 34,
+                  decoration: BoxDecoration(
+                    color: AppColors.accent.withValues(alpha: 0.22),
+                    borderRadius: BorderRadius.circular(AppRadii.control),
+                  ),
+                  child: const Icon(Icons.code, size: 18, color: AppColors.primary),
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                const Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Lihat JSON Payload',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+                      ),
+                      SizedBox(height: 2),
+                      Text(
+                        'Detail request • 7 parameter telemetry',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(fontSize: 11, color: AppColors.muted),
+                      ),
+                    ],
+                  ),
+                ),
+                TextButton(onPressed: onCopy, style: _actionStyle, child: const Text('SALIN')),
+                TextButton(
+                  onPressed: onToggle,
+                  style: _actionStyle,
+                  child: Text(expanded ? 'TUTUP' : 'BUKA'),
+                ),
+                Icon(
+                  expanded ? Icons.expand_less : Icons.expand_more,
+                  size: 20,
+                  color: AppColors.muted,
+                ),
+              ],
+            ),
+          ),
+          if (expanded)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+              child: Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(AppSpacing.sm + 4),
+                decoration: BoxDecoration(
+                  color: AppColors.background,
+                  borderRadius: BorderRadius.circular(AppRadii.control),
+                  border: Border.all(color: AppColors.border),
+                ),
+                child: SelectableText(
+                  payloadJson,
+                  style: const TextStyle(fontFamily: 'monospace', fontSize: 11.5, height: 1.45),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ErrorCard extends StatelessWidget {
+  const _ErrorCard({required this.message});
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Row(
+            children: [
+              Icon(Icons.error_outline, size: 18, color: AppColors.risk),
+              SizedBox(width: AppSpacing.sm),
+              Text('Pengiriman gagal', style: TextStyle(fontWeight: FontWeight.w700)),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          Text(message, style: const TextStyle(fontSize: 13)),
+          const SizedBox(height: AppSpacing.xs),
+          const Text(
+            'Perangkat tidak mengembalikan hasil. Simulasi lokal hanya berjalan bila Anda memilihnya.',
+            style: TextStyle(fontSize: 12, color: AppColors.muted),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
