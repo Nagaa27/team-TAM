@@ -1,5 +1,7 @@
 # UNO Q Demo Backend
 
+**Tidak digunakan:** Gunakan folder `../uno-q-gemini` untuk proyek ini; jangan jalankan backend demo di folder ini.
+
 Backend Express dummy untuk presentasi. Backend berjalan pada Linux core QRB2210 di Arduino UNO Q dan menyediakan endpoint HTTP lokal. Tidak memerlukan TensorFlow atau cloud.
 
 ## Instalasi di UNO Q

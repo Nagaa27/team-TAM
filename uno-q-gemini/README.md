@@ -1,5 +1,7 @@
 # UNO Q + Gemini (demo)
 
+**Catatan proyek:** Gunakan folder `uno-q-gemini`. Folder `uno-q-demo-backend` tidak digunakan.
+
 Alur yang disiapkan:
 
 ```text
