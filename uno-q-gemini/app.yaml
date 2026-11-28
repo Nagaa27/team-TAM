@@ -1,0 +1,5 @@
+name: uno-q-gemini
+description: "Simulasi telemetri UNO Q dan Gemini"
+icon: ""
+ports: [8081]
+bricks: []
