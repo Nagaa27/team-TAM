@@ -23,9 +23,9 @@ class SmartPalmOilApp extends StatelessWidget {
         BlocProvider(create: (_) => DeviceCubit(DeviceSettingsRepository())..load()),
         BlocProvider(
           create: (_) => InspectionCubit(
-            repository: inspectionRepository,
+            inspectionRepository,
             // One Dio client per endpoint so changing the host needs no rebuild.
-            apiFactory: (endpoint) => DemoAnalysisApi(
+            (endpoint) => DemoAnalysisApi(
               ApiClient.create(baseUrl: endpoint.baseUrl),
             ),
           ),

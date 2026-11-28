@@ -134,7 +134,7 @@ class InspectionResultView extends StatelessWidget {
       final description = item['description'];
       final measurement =
           parameter == null ? null : '$parameter: $value${unit == null ? '' : ' $unit'}';
-      return [if (measurement != null) measurement, if (description != null) '$description'].join(' - ');
+      return [?measurement, if (description != null) '$description'].join(' - ');
     }
     return item.toString();
   }

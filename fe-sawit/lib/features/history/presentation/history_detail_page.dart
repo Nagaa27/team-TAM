@@ -9,8 +9,8 @@ import '../../../core/utils/date_format.dart';
 import '../../../shared/widgets/app_card.dart';
 import '../../../shared/widgets/demo_banner.dart';
 import '../../../shared/widgets/status_badge.dart';
-import '../models/inspection_record.dart';
-import '../models/processing_source.dart';
+import '../../inspection/models/inspection_record.dart';
+import '../../inspection/models/processing_source.dart';
 
 /// Offline detail of one stored inspection. Never calls the device.
 class HistoryDetailPage extends StatelessWidget {
