@@ -68,6 +68,11 @@ class _HistoryPageState extends State<HistoryPage> {
               final record = records[index];
               return AppCard(
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => HistoryDetailPage(record: record),
+                  ),
+                ),
                 child: Row(
                   children: [
                     Expanded(
