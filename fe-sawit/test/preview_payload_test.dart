@@ -44,11 +44,24 @@ Widget preview({
   );
 }
 
+/// Tall surface so the whole scrollable screen is built: off-screen ListView
+/// children are not built, and finders only see built widgets.
+Future<void> pumpPreview(
+  WidgetTester tester,
+  Widget widget, {
+  Size size = const Size(390, 2000),
+}) async {
+  tester.view.physicalSize = size;
+  tester.view.devicePixelRatio = 1.0;
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(widget);
+}
+
 void main() {
   testWidgets('shows brand, inspection data, and telemetry of the scenario', (
     tester,
   ) async {
-    await tester.pumpWidget(preview(request: buildRequest()));
+    await pumpPreview(tester, preview(request: buildRequest()));
 
     expect(find.text(AppConstants.brandName), findsOneWidget);
     expect(find.text('Preview Payload'), findsOneWidget);
@@ -67,7 +80,8 @@ void main() {
   });
 
   testWidgets('telemetry values follow the selected scenario', (tester) async {
-    await tester.pumpWidget(
+    await pumpPreview(
+      tester,
       preview(request: buildRequest(scenario: AnalysisScenario.healthy)),
     );
 
@@ -77,7 +91,8 @@ void main() {
   });
 
   testWidgets('sensor fault shows n/a, never zero', (tester) async {
-    await tester.pumpWidget(
+    await pumpPreview(
+      tester,
       preview(request: buildRequest(scenario: AnalysisScenario.sensorFault)),
     );
 
@@ -86,7 +101,7 @@ void main() {
   });
 
   testWidgets('JSON accordion opens and closes', (tester) async {
-    await tester.pumpWidget(preview(request: buildRequest()));
+    await pumpPreview(tester, preview(request: buildRequest()));
 
     expect(find.byType(SelectableText), findsNothing);
 
@@ -104,7 +119,7 @@ void main() {
   });
 
   testWidgets('SALIN copies the payload and shows feedback', (tester) async {
-    await tester.pumpWidget(preview(request: buildRequest()));
+    await pumpPreview(tester, preview(request: buildRequest()));
 
     await tester.tap(find.text('SALIN'));
     await tester.pump();
@@ -115,7 +130,8 @@ void main() {
   testWidgets('busy state blocks send and edit', (tester) async {
     var sendCalled = false;
 
-    await tester.pumpWidget(
+    await pumpPreview(
+      tester,
       preview(
         request: buildRequest(),
         isBusy: true,
@@ -134,7 +150,8 @@ void main() {
     var sent = 0;
     var edited = 0;
 
-    await tester.pumpWidget(
+    await pumpPreview(
+      tester,
       preview(
         request: buildRequest(),
         onSend: () => sent++,
@@ -152,7 +169,8 @@ void main() {
   testWidgets('failure shows error and explicit fallback', (tester) async {
     var fallback = 0;
 
-    await tester.pumpWidget(
+    await pumpPreview(
+      tester,
       preview(
         request: buildRequest(),
         errorMessage: 'Tidak dapat menghubungi perangkat.',
@@ -170,11 +188,12 @@ void main() {
   });
 
   testWidgets('no overflow on a 320px wide screen', (tester) async {
-    tester.view.physicalSize = const Size(320, 640);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.reset);
+    await pumpPreview(
+      tester,
+      preview(request: buildRequest()),
+      size: const Size(320, 1400),
+    );
 
-    await tester.pumpWidget(preview(request: buildRequest()));
     await tester.tap(find.text('BUKA'));
     await tester.pumpAndSettle();
 

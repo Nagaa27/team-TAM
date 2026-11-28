@@ -33,19 +33,29 @@ class BrandHeader extends StatelessWidget {
               child: const Icon(Icons.eco, size: 20, color: AppColors.accent),
             ),
             const SizedBox(width: AppSpacing.sm),
-            const Text(
-              AppConstants.brandName,
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w800,
-                letterSpacing: 0.2,
-                color: AppColors.primary,
+            const Expanded(
+              child: Text(
+                AppConstants.brandName,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: 0.2,
+                  color: AppColors.primary,
+                ),
               ),
             ),
-            const Spacer(),
-            const StatusBadge(
-              label: AppConstants.demoLabel,
-              tone: StatusTone.healthy,
+            const SizedBox(width: AppSpacing.sm),
+            const Flexible(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerRight,
+                child: StatusBadge(
+                  label: AppConstants.demoLabel,
+                  tone: StatusTone.healthy,
+                ),
+              ),
             ),
           ],
         ),
