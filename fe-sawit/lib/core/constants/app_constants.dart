@@ -6,7 +6,9 @@ class AppConstants {
   const AppConstants._();
 
   static const appName = 'Smart Palm Oil';
+  static const brandName = 'PalmGuard';
   static const appTagline = 'Deteksi Dini Penyakit Kelapa Sawit • IoT & AI Multi-Modal';
+  static const headerSubtitle = 'Demo sistem deteksi dini tanaman kelapa sawit';
 
   static const demoLabel = 'DEMO / SIMULATION';
   static const demoBannerMessage =

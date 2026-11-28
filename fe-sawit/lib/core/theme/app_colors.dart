@@ -18,6 +18,6 @@ class AppColors {
   static const unknown = Color(0xFF788493);
 
   /// Text tokens derived from the palette above.
-  static const ink = Color(0xFF1C2A24);
-  static const muted = Color(0xFF5C6B63);
+  static const ink = Color(0xFF17251F);
+  static const muted = Color(0xFF64736A);
 }

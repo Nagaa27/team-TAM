@@ -130,12 +130,13 @@ void main() {
 
   test('rejects a response for another request id', () async {
     final request = buildRequest();
+    final body = successBody(request)..['request_id'] = 'other-request-id';
 
-    final api = buildApi((options) => ok(successBody(request)));
+    final api = buildApi((options) => ok(body));
 
     await expectLater(
       api.analyze(request.toJson()),
-      throwsA(isA<ApiException>().having((e) => e.statusCode, 'statusCode', null)),
+      throwsFormatException,
     );
   });
 }
