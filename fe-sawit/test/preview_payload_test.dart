@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:smart_palm_oil/core/constants/analysis_scenario.dart';
@@ -118,12 +119,33 @@ void main() {
     expect(find.text('BUKA'), findsOneWidget);
   });
 
-  testWidgets('SALIN copies the payload and shows feedback', (tester) async {
+  testWidgets('SALIN copies the actual payload and shows feedback', (
+    tester,
+  ) async {
+    final clipboardCalls = <MethodCall>[];
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+
+    messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+      if (call.method == 'Clipboard.setData') {
+        clipboardCalls.add(call);
+      }
+      return null;
+    });
+    addTearDown(
+      () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
+    );
+
     await pumpPreview(tester, preview(request: buildRequest()));
 
     await tester.tap(find.text('SALIN'));
-    await tester.pump();
+    await tester.pumpAndSettle();
 
+    expect(clipboardCalls, hasLength(1));
+    final copied = clipboardCalls.single.arguments as Map<Object?, Object?>;
+    final copiedText = copied['text'] as String;
+    expect(copiedText, contains('"simulation": true'));
+    expect(copiedText, contains('"scenario": "GANODERMA_RISK"'));
     expect(find.byType(SnackBar), findsOneWidget);
   });
 
@@ -139,10 +161,12 @@ void main() {
       ),
     );
 
+    // While busy the button shows a spinner, so it is found by type not label.
     final sendButton = tester.widget<FilledButton>(find.byType(FilledButton));
     expect(sendButton.onPressed, isNull);
+    expect(find.text('Kirim untuk simulasi'), findsNothing);
 
-    await tester.tap(find.text('Kirim untuk simulasi'), warnIfMissed: false);
+    await tester.tap(find.byType(FilledButton), warnIfMissed: false);
     expect(sendCalled, isFalse);
   });
 
