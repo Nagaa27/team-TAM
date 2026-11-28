@@ -73,14 +73,16 @@ Aplikasi juga menyediakan penyimpanan riwayat inspeksi secara lokal sehingga has
 | FE-11 | Local Simulation Fallback | Menjalankan skenario lokal melalui pilihan eksplisit pengguna saat UNO Q tidak tersedia. | P0 |
 | FE-12 | Demo Disclaimer | Menampilkan label dan disclaimer simulasi pada seluruh hasil. | P0 |
 
-### 3.2 Fitur Tambahan (P1)
+### 3.2 Fitur Tambahan (P1) — Berdasarkan Analisis Kebutuhan Petani & Mandor Lapangan
 
-| ID | Fitur | Deskripsi | Prioritas |
-|---|---|---|---|
-| FE-13 | Static Block Map | Menampilkan peta blok kebun sederhana dengan titik pohon demo. | P1 |
-| FE-14 | Agronomist Review | Menampilkan alur tinjauan hasil sebagai simulasi. | P1 |
-| FE-15 | Inspection Detail | Menampilkan detail lengkap hasil inspeksi dari riwayat. | P1 |
-| FE-16 | Payload Debug View | Menampilkan request dan response JSON untuk kebutuhan demonstrasi teknis. | P1 |
+| ID | Fitur | Deskripsi | Penyimpanan & Integrasi | Prioritas |
+|---|---|---|---|---|
+| FE-13 | Block Health Summary & Census Progress | Menampilkan statistik kesehatan per blok (jumlah pohon sehat, terindikasi risiko, sensor fault) dan target progres sensus ancak tanpa perlu render peta. | **Local (SQLite Query)** dari hasil `POST /api/demo/analyze` | P1 |
+| FE-14 | Agronomist Review & Action Checklist | Menampilkan daftar periksa (checklist) tindakan lapangan (misal: beri pita kuning, jadwal parit isolasi) dan catatan mandor atas rekomendasi UNO Q. | **Local (SQLite)** | P1 |
+| FE-15 | Inspection Detail & Tree Timeline | Menampilkan detail lengkap riwayat dan tren komparasi kondisi 1 pohon dari waktu ke waktu berdasarkan `block_id` & `tree_number`. | **Local (SQLite)** | P1 |
+| FE-16 | Payload Debug & Interactive Telemetry Sliders | Menampilkan preview request/response JSON serta slider penyesuaian nilai sensor (`sensor_telemetry`) untuk simulasi kondisi lapangan sebelum dikirim ke UNO Q. | **In-Memory & Remote (`POST /api/demo/analyze`)** | P1 |
+| FE-17 | Quick Next-Tree Mode (Ancak Rapid Census) | Tombol "Inspeksi Pohon Berikutnya" yang otomatis menaikkan `tree_number` (+1) dan mempertahankan `block_id` untuk mempercepat sensus berurutan di lapangan. | **Local (SharedPreferences / SQLite)** | P1 |
+| FE-18 | Offline Export Report (CSV / Ringkasan Teks) | Mengekspor riwayat inspeksi blok ke format CSV atau teks ringkas agar mandor/petani dapat membagikan laporan ke asisten kebun via WhatsApp saat mendapat sinyal. | **Local File System / Share Sheet** | P1 |
 
 ### 3.3 Di Luar Ruang Lingkup MVP
 
@@ -871,7 +873,7 @@ Urutan implementasi yang direkomendasikan:
 | 9 | SQLite History | Menjamin riwayat tetap tersedia. |
 | 10 | Local Simulation Fallback | Menjamin demo tetap dapat berjalan tanpa UNO Q. |
 | 11 | Testing dan Polish UI | Memastikan seluruh alur stabil. |
-| 12 | Static Map dan Agronomist Review | Fitur tambahan apabila waktu memungkinkan. |
+| 12 | Block Health Summary, Quick Next-Tree, Agronomist Checklist & Offline Export | Fitur tambahan bernilai praktis bagi petani/mandor berbasis penyimpanan lokal apabila waktu memungkinkan. |
 
 ---
 
