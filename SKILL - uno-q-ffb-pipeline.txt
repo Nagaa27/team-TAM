@@ -1,0 +1,179 @@
+﻿SKILL.md: uno-q-ffb-pipeline
+---
+name: uno-q-ffb-pipeline
+description: End-to-end technical blueprint and workflow guide for deploying Arduino UNO Q multi-modal sensor fusion (STM32U585) and local HTTP/vision bridging (Qualcomm Dragonwing QRB2210) for real-time oil palm disease detection (Ganoderma BSR, leaf spot, crown disease, and nutrient stress).
+---
+
+
+
+
+
+
+## Overview & End-to-End Architecture
+
+
+The `uno-q-ffb-pipeline` defines the hardware, edge-bridging, backend diagnostic API, and field mobile application for early oil palm disease detection. Transitioning beyond physical harvest maturity metrics, this architecture targets early-stage phytopathological stress (e.g., *Ganoderma boninense* basal stem rot, *Curvularia* leaf spot, orange spotting, and crown rot) using hybrid multi-modal sensing on the **Arduino UNO Q** platform, a **Node.js + TensorFlow** inference engine, and a **Flutter** mobile application.
+
+
+### System Architecture Diagram
+
+
++-----------------------------------------------------------------------------------+
+|                               ARDUINO UNO Q EDGE                                  |
+|                                                                                   |
+|  +-------------------------------------+  +------------------------------------+  |
+|  |       MCU Subsystem (STM32U585)     |  |    Linux Subsystem (QRB2210)       |  |
+|  | - Multispectral Leaf Reflectance    |  | - MIPI-CSI / USB RGB-NIR Camera    |  |
+|  | - VOC Gas Sensor (Basal Rot Gas)    |  | - High-Res Canopy / Trunk Imagery  |  |
+|  | - Trunk Moisture & Microclimate     |  | - Local SQLite Packet Queue        |  |
+|  +------------------+------------------+  +-----------------+------------------+  |
+|                     | Raw Telemetry Data                | High-Res Imagery        |
+|                     +-----------------+-----------------+                         |
+|                                       |                                           |
+|                                       v                                           |
+|                         Local HTTP Bridge / Edge API                              |
++---------------------------------------+-------------------------------------------+
+                                        |
+                          Cellular (4G/NB-IoT) / Wi-Fi
+                                        |
+                                        v
++-----------------------------------------------------------------------------------+
+|                     NODE.JS + EXPRESS BACKEND & AI INFERENCE                      |
+|                                                                                   |
+|  +----------------------------------+   +--------------------------------------+  |
+|  |      REST Ingestion & API        | -->|      TensorFlow Diagnostic Model     |  |
+|  | - Node.js / Express Services     |   | - @tensorflow/tfjs-node Multi-modal  |  |
+|  | - Payload Validation & Storage   |   | - Optional LLM Agronomic Generator   |  |
+|  +-----------------+----------------+   +------------------+-------------------+  |
+|                    |                                       |                      |
+|                    +------------------+--------------------+                      |
+|                                       |                                           |
+|                                       v                                           |
+|                         Agronomic Field Action Engine                             |
++---------------------------------------+-------------------------------------------+
+                                        |
+                                        v
++-----------------------------------------------------------------------------------+
+|                         FLUTTER MOBILE APP (Android / iOS)                        |
+| - Real-Time Phytosanitary Map & Block-Level Isolation Orders                      |
+| - Offline-First Sync Engine & Field Inspection History                            |
+| - Targeted Fungicide / Fertilizer / Sanitation Treatment Checklists               |
++-----------------------------------------------------------------------------------+
+Deployment Modes
+The disease detection system operates across two main field deployment configurations tailored to plantation workflows:
+
+
+1. Handheld Field Inspection Unit (Ancak / Blok Scouting)
+Carried by field scouters (*mandor* or *krani*) during routine block walks. The Arduino UNO Q operates inside an IP67 enclosure with a pistol-grip probe assembly containing trunk contact electrodes, optical spectral sensors, and a thermal camera interface. Data is buffered locally on the Linux subsystem when operating under dense canopy dead zones and synced upon reaching block edge gateways.
+2. Stationary Nursery & Gate Checkpoint Monitor
+Mounted at seedling nursery gates or fruit reception points. The system performs continuous automated screening of young palms or incoming harvest lots. It leverages external solar/mains power and permanent Wi-Fi/Ethernet connectivity to trigger instant containment alerts if pathogenic spores or severe leaf spot symptoms are identified.
+Data Contracts
+Standardized JSON telemetry payloads ensure seamless communication between edge hardware, cloud inference engines, and mobile field applications.
+Device-to-Backend Telemetry Payload
+
+
+{
+  "device_id": "UNOQ-PALM-INSPECT-042",
+  "firmware_version": "2.4.1-bsr-detect",
+  "timestamp": "2025-05-18T08:34:21Z",
+  "location": {
+    "latitude": 2.841152,
+    "longitude": 101.698421,
+    "block_id": "BLK-B12",
+    "palm_tree_id": "TREE-0842"
+  },
+  "deployment_mode": "HANDHELD_INSPECTION",
+  "sensor_readings": {
+    "voc_gas": {
+      "ethanol_ppm": 14.2,
+      "methane_ppm": 2.1,
+      "total_voc_ppb": 1850,
+      "sensor_status": "OK"
+    },
+    "leaf_reflectance_nm": {
+      "ch_450": 0.082,
+      "ch_550": 0.145,
+      "ch_680": 0.061,
+      "ch_730": 0.482,
+      "ch_850": 0.791,
+      "ndvi_calculated": 0.856
+    },
+    "trunk_impedance": {
+      "moisture_percentage": 68.4,
+      "resistivity_kohm": 12.8
+    },
+    "microclimate": {
+      "ambient_temp_c": 31.4,
+      "relative_humidity": 84.2,
+      "leaf_surface_temp_c": 33.1
+    }
+  },
+  "imagery": {
+    "rgb_image_url": "https://storage.agri-cloud.net/captures/20250518/UNOQ-042_TREE-0842_rgb.jpg",
+    "nir_image_url": "https://storage.agri-cloud.net/captures/20250518/UNOQ-042_TREE-0842_nir.jpg",
+    "resolution": "1920x1080"
+  }
+}
+Backend / LLM Diagnostic Response Payload
+
+
+
+
+{
+  "inspection_id": "INSP-20250518-88419",
+  "device_id": "UNOQ-PALM-INSPECT-042",
+  "timestamp": "2025-05-18T08:34:25Z",
+  "diagnosis": {
+    "primary_condition": "GANODERMA_BASAL_STEM_ROT",
+    "secondary_condition": "NONE",
+    "severity_level": "EARLY_STAGE_2",
+    "confidence_score": 0.934,
+    "inference_engine": "TensorFlow-NodeJS",
+    "detected_symptoms": [
+      "Elevated trunk VOC (ethanol/terpene signature)",
+      "Lower trunk moisture deficit relative to canopy NDVI",
+      "Faint foliar chlorosis on lower fronds"
+    ]
+  },
+  "agronomic_recommendation": {
+    "action_code": "ISOLATE_AND_TREAT",
+    "summary": "High probability of early-stage Ganoderma infection detected via TensorFlow multi-modal model.",
+    "immediate_steps": [
+      "Mark palm TREE-0842 with yellow phytosanitary tape.",
+      "Apply Trichoderma bio-fungicide soil drench within a 2-meter radius.",
+      "Schedule trunk sonic tomography verification within 7 days.",
+      "Construct an isolation trench around the base to prevent root-to-root contact transmission."
+    ],
+    "quarantine_block": true
+  }
+}
+Dummy Test Scenarios
+To validate host logic and LLM diagnostic pipelines before field deployment, simulate the following synthetic sensor scenarios:
+
+
+| Scenario ID | Primary Target Condition | Key Sensor Indicators | Expected Backend Output |
+|---|---|---|---|
+| SCEN-01 | HEALTHY | NDVI > 0.82, Low VOC (< 200 ppb), Trunk Moisture 65-75%, Normal leaf surface temp. | Disease: NONE, Severity: 0, Action: Routine monitoring. |
+| SCEN-02 | GANODERMA_SUSPECT | Elevated VOC (> 1500 ppb), Trunk Moisture drop (< 45%), Chlorosis spectral shift at 730nm. | Disease: GANODERMA_BASAL_STEM_ROT, Severity: EARLY_STAGE_2, Action: Isolate root zone & drench fungicide. |
+| SCEN-03 | LEAF_SPOT_BLIGHT | Normal VOC, Normal trunk moisture, Severe NDVI drop (< 0.55), Visible brown lesions in RGB camera. | Disease: CURVULARIA_LEAF_SPOT, Severity: MODERATE, Action: Apply foliar copper hydroxide spray. |
+| SCEN-04 | NUTRIENT_DEFICIENCY | Widespread canopy spectral yellowing (high 550nm/680nm ratio), Low VOC, Normal trunk moisture. | Disease: POTASSIUM_DEFICIENCY, Severity: MILD, Action: Apply MOP (Muriate of Potash) fertilizer block. |
+| SCEN-05 | INVALID_SENSOR | Disconnected impedance probe (0 Kohm / 0%), VOC out-of-range (> 100,000 ppb), Camera offline. | Disease: UNKNOWN, Error: SENSOR_HARDWARE_FAULT, Action: Recalibrate/repair handheld probe. |
+4-Phase Implementation Roadmap
+Phase 1: Sensor & MCU Subsystem Integration (STM32U585)
+* Wire I2C multispectral sensors, trunk moisture probes, and VOC gas sensors to the Arduino UNO Q core.
+* Develop non-blocking STM32 firmware drivers to poll sensor values at 10 Hz and calculate inline NDVI and thermal differential metrics.
+* Implement binary payload serialization over the internal inter-core UART bridge.
+Phase 2: Linux Edge Bridge & Image Capture (QRB2210)
+* Configure the QRB2210 Linux subsystem to receive MCU telemetry and trigger synchronized camera snapshot capture upon scouter request.
+* Build a lightweight Python/Go local HTTP bridge and SQLite buffering queue to ensure zero data loss during cloud connectivity dropouts.
+Phase 3: Cloud Multimodal Vision-LLM Diagnostic Engine
+* Set up the cloud ingestion endpoint to process JSON telemetry alongside high-resolution RGB/NIR imagery.
+* Deploy TensorFlow multi-modal inference services in Node.js (@tensorflow/tfjs-node or TensorFlow Serving) combining visual CNN/vision features with numerical sensor data, with an optional LLM module for generating natural-language agronomic explanations.
+Phase 4: Field App Integration & Agronomic Workflow Verification
+* Develop a cross-platform Flutter mobile app for Android/iOS enabling field scouters (*mandor* / *krani*) and agronomists to receive real-time disease diagnostic alerts, view inspection history, and track offline-first treatment checklists.
+* Validate end-to-end alert latency (< 5 seconds under good 4G signal) and verify field execution of generated containment/fungicide actions in real estate blocks.
+Hardware & Field Gotchas
+* High Ambient Humidity & Sensor Drift: Tropical oil palm environments frequently exceed 90% RH. VOC gas sensors and optical lenses require hydrophobic, breathable MEMS membranes (e.g., Gore-Tex vents) and active heated elements to prevent condensate saturation and baseline calibration drift.
+* Trunk Hardness & Electrode Contact: Mature oil palm trunks develop thick, fibrous bark layers. Shallow impedance probes yield inaccurate moisture/resistivity readings. Probe pins must penetrate at least 25-30 mm into the living cambium layer for valid infection diagnostics.
+* Canopy Light Fluctuations: Direct sunlight filtered through fronds creates extreme shadow contrast, throwing off RGB/NIR spectral leaf reflectance calculations. Implement auto-exposure calibration against a standardized diffuse white reference tile before taking block measurements.
+* Inter-Core UART Buffer Overflow: Streaming high-frequency sensor feeds from the STM32 core while transferring large base64 image chunks on the QRB2210 Linux core can saturate the hardware serial bus. Always pass image file paths/pointers across cores rather than raw image bytes.

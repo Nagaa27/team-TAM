@@ -1,0 +1,408 @@
+﻿Product Requirements Document (PRD)
+Sistem Deteksi Dini Penyakit Tanaman Kelapa Sawit Berbasis IoT & AI Multi-Modal
+________________
+
+
+1. Ringkasan Eksekutif & Tujuan Produk
+1.1 Latar Belakang
+Industri kelapa sawit menghadapi ancaman fatal dari penyakit Busuk Pangkal Batang (Basal Stem Rot) yang disebabkan oleh jamur Ganoderma boninense, penyakit bercak daun (Curvularia maculans / Bipolaris incurvata), penyakit tajuk (Crown Disease), serta defisiensi hara makro/mikro yang terlambat teridentifikasi. Metode inspeksi visual konvensional hanya mampu mendeteksi infeksi ketika kerusakan jaringan sudah mencapai >50%, menyebabkan tingkat kematian pohon tinggi, kehilangan produktivitas Tandan Buah Segar (TBS) hingga 43%, dan penyebaran spora yang tidak terkendali ke blok sekitar.
+
+
+Sistem Deteksi Dini Penyakit Kelapa Sawit ini menggabungkan perangkat keras pembaca parameter bio-fisika & biokimia (Edge Sensing Node berbasis Arduino UNO Q), inferensi AI terpusat berbasis Express/TensorFlow, serta aplikasi komando lapangan berbasis Flutter. Sistem ini didesain untuk mengenali indikator presimptomatis (asymptomatic stage) melalui analisis fusi data multispektral daun, kadar senyawa volatil organik (VOC) pada pangkal batang, kelembaban internal, dan analisis citra komputer.
+1.2 Tujuan Produk
+* Deteksi Dini Presimptomatis: Mendeteksi keterpaparan Ganoderma boninense pada Severity Level 1 (infeksi internal tanpa gejala visual luar) dengan akurasi fusi data minimal 88%.
+* Digitalisasi Sensus Kebun: Menggantikan proses pencatatan fisik manual dengan pengumpulan data digital berspesifikasi spasial (koordinat GPS tepat per pohon / pacing grid).
+* Efisiensi Intervensi Karantina: Mempercepat Turn-Around Time (TAT) dari temuan lapangan hingga tindakan bedah batangan / isolasi parit (trenching) dari 14 hari menjadi < 48 jam.
+* Ketahanan Operasional Lapangan: Memastikan kelancaran inspeksi pada area blank spot tanpa sinyal seluler melalui kapabilitas offline-first sync.
+
+
+________________
+
+
+2. Target Pengguna & Persona
+Role Persona
+	Profil & Karakteristik
+	Tanggung Jawab Utama
+	Kebutuhan Utama Sistem
+	Mandor / Krani Sensus Lapangan
+	Lapangan, keterampilan teknis dasar, beroperasi di medan berat (cuaca ekstrem, tanpa sinyal).
+	Melakukan inspeksi keliling harian per ancak/blok, pemindaian pohon, dan pengumpulan sampel data IoT.
+	Perangkat hardware tangguh (IP67), UI aplikasi Flutter yang intuitif dengan tombol besar, dan alur kerja offline.
+	Agronomis / Asisten Kebun
+	Ahli patologi tanaman/agronomi, mahir teknologi, berbasis di kantor divisi/laboratorium.
+	Menganalisis pola penyebaran penyakit, mengonfirmasi hasil diagnosis AI, merumuskan dosis perlakuan (fungisida/pupuk).
+	Dashboard analitik komprehensif, validasi klasifikasi AI, peta intersepsi vegetasi, dan manajemen tindakan karantina.
+	Estate Manager / Admin Sistem
+	Eksekutif operasional kebun, pengambil keputusan alokasi anggaran dan SDM.
+	Memantau kesehatan vegetasi seluruh estate, efisiensi biaya perawatan, dan audit produktivitas.
+	Laporan eksekutif ringkas, indikator kesehatan blok (KPI), visualisasi tren infeksi, dan kontrol hak akses pengguna.
+	
+
+________________
+
+
+3. Arsitektur Sistem & Tech Stack
+Sistem ini menerapkan arsitektur hybrid Edge-to-Cloud/Local-Server untuk mengatasi kendala konektivitas di perkebunan kelapa sawit.
+
+
++-----------------------------------------------------------------------------------+
+|                            EDGE HARDWARE (Arduino UNO Q)                          |
+|  +-------------------------------------+  +------------------------------------+  |
+|  |     Microcontroller Core (STM32)    |  |       Microprocessor Core (Qualcomm)   |  |
+|  | - Sensor Reflektansi (NDVI/Pri)     |  | - Kamera RGB/NIR Dual Lens         |  |
+|  | - Sensor Gas VOC (Pangkal Batang)   |  | - Antrean Lokal SQLite             |  |
+|  | - Sensor Impedansi & Kelembaban     |  | - Jembatan HTTP / Wi-Fi AP Hotspot |  |
+|  | - Mikroklimat (Temp/Humidity/PAR)   |  |                                    |  |
+|  +-------------------------------------+  +------------------------------------+  |
++------------------------------------------+----------------------------------------+
+                                           |
+                                (Wi-Fi / Bluetooth LE / USB-C)
+                                           |
+                                           v
++-----------------------------------------------------------------------------------+
+|                             MOBILE APP (Flutter Engine)                           |
+|  - Offline SQLite Cache & Sync Engine                                             |
+|  - Mapping & Polygon Engine (Mapbox SDK)                                          |
+|  - Form Inspeksi & Checklist Tindakan Karantina                                  |
++-----------------------------------------------------------------------------------+
+                                           |
+                                (HTTPS / REST API Sync)
+                                           |
+                                           v
++-----------------------------------------------------------------------------------+
+|                          BACKEND & AI SERVER (Node.js & TF)                       |
+|  - Framework: Express.js (REST APIs)                                              |
+|  - Inference Engine: TensorFlow Node.js Binding / TF Serving                      |
+|  - Fusi Data: Model ResNet50 (Citra) + Dense Neural Network (Telemetry Sensor)    |
+|  - Database Engine: PostgreSQL + PostGIS Extension                                |
++-----------------------------------------------------------------------------------+
+3.1 Edge Hardware (Arduino UNO Q)
+* Microcontroller Core (STM32U585): Mengolah pembacaan real-time dari sensor analog & digital:
+   * Sensor Reflektansi Daun Multispektral (Panjang gelombang: 680nm, 720nm, 850nm untuk korelasi indeks NDVI dan PRI).
+   * Array Sensor Gas VOC (MQS-series) untuk mendeteksi emisi metabolit sekunder jamur Ganoderma.
+   * Sensor Impedansi & Kelembaban Jaringan Pangkal Batang (Pin-type Bio-impedance Probe).
+   * Sensor Mikroklimat Lingkungan (Suhu, Kelembaban Udara RH, Radiasi PAR).
+* Microprocessor Core (Qualcomm Dragonwing QRB2210 Linux System):
+   * Modul kamera dual-spectrum (RGB 13MP + NIR 5MP) untuk pengambilan gambar tajuk dan pelepah.
+   * Antrean lokal SQLite (Local Data Buffer) untuk menyimpan hingga 5.000 pembacaan data inspeksi saat terputus dari jaringan.
+   * Jembatan HTTP lokal / Wi-Fi Access Point bawaan untuk komunikasi langsung dengan perangkat Flutter di lapangan.
+3.2 Backend & AI Inference (Node.js + Express.js + TensorFlow)
+* REST API Layer: Dibangun dengan Express.js, mengelola autentikasi, sinkronisasi data inspeksi, spasial query, dan penugasan tindak lanjut.
+* AI Inference Core: @tensorflow/tfjs-node atau TensorFlow Serving container.
+   * Model Citra (CNN): Fine-tuned ResNet-50 / MobileNetV3 untuk klasifikasi lesi daun dan nekrosis tajuk.
+   * Model Numerik (MLP): Deep Neural Network 4-layer untuk mengklasifikasikan pola sinyal sensor VOC, impedansi batang, dan indeks vegetasi.
+   * Fusion Layer: Concatenation layer yang menggabungkan ekspresi vektor citra dan vektor telemetry sensorik untuk menghasilkan nilai probabilitas akhir & Severity Index (Skala 0 - 4).
+* Modul Penjelasan Agronomi Opsional: Generasi laporan otomatis berbasis aturan (rule-based expert system) yang menerjemahkan luaran AI menjadi instruksi teknis lapangan.
+3.3 Mobile Application (Flutter — Android & iOS)
+* Arsitektur App: Clean Architecture dengan BLoC Pattern (Business Logic Component).
+* Offline-First Storage: SQLite via sqflite untuk persistensi data spasial, antrean sync, dan gambar inspeksi terkompresi.
+* Spatial Feature: flutter_map / Mapbox SDK untuk rendering peta blok kebun, batas kompartemen, dan penanda lokasi pohon individual.
+
+
+________________
+
+
+4. Ruang Lingkup & Fitur Utama (Functional Requirements)
+Req ID
+	Komponen
+	Nama Fitur
+	Prioritas
+	Deskripsi & Kriteria Penerimaan (Acceptance Criteria)
+	FR-01
+	Edge Device
+	Multi-Sensor Telemetry Acquisition
+	P0
+	Deskripsi: Membaca sinyal multispektral, VOC, impedansi, dan mikroklimat secara simultan.Kriteria: Pembacaan sensor selesai dalam < 3 detik; nilai dikalibrasi otomatis terhadap intensitas cahaya ambient.
+	FR-02
+	Edge Device
+	Dual-Lens Leaf & Stem Image Capture
+	P0
+	Deskripsi: Mengambil citra RGB dan NIR dari permukaan daun atau pangkal batang.Kriteria: Gambar ditautkan secara otomatis dengan timestamp dan UUID inspeksi dari STM32.
+	FR-03
+	Edge Device
+	Local Queue Buffer
+	P0
+	Deskripsi: Menyimpan data inspeksi ke SQLite lokal di sistem Linux QRB2210 jika koneksi ke Flutter/Server terputus.Kriteria: Tidak ada kehilangan data saat daya mati mendadak; mendukung antrean hingga 5.000 rekaman.
+	FR-04
+	Backend API
+	Inspection Ingestion Endpoint
+	P0
+	Deskripsi: Menyediakan API POST /api/inspections/analyze untuk menerima muatan data sensor & citra.Kriteria: Mampu memvalidasi JSON schema dan file multipart; mengembalikan response status HTTP 200/400/500 dalam < 500ms.
+	FR-05
+	Backend AI
+	Multi-Modal Inference Engine
+	P0
+	Deskripsi: Menggabungkan data citra dan telemetry numerik untuk menentukan jenis penyakit & tingkat keparahan.Kriteria: Mengembalikan nama penyakit, confidence score (0-100%), Severity Level (1-4), dan rekomendasi penanganan.
+	FR-06
+	Backend API
+	Batch Offline Synchronization
+	P0
+	Deskripsi: Endpoint POST /api/sync/batch untuk menerima tumpukan transaksi inspeksi offline dari Flutter.Kriteria: Mendukung penanganan konflik data (conflict resolution) berdasarkan timestamp terbaru; transaksi bersifat atomik.
+	FR-07
+	Flutter App
+	Offline Inspection Mode
+	P0
+	Deskripsi: Antarmuka bagi Mandor untuk menginput data pohon, mengambil citra, dan membaca data dari Arduino UNO Q tanpa koneksi internet.Kriteria: Data tersimpan di SQLite lokal Flutter dan masuk ke antrean sinkronisasi (Sync Queue).
+	FR-08
+	Flutter App
+	Interactive Spatial Block Map
+	P1
+	Deskripsi: Menampilkan peta digital blok kebun dengan indikator warna status kesehatan pohon (Hijau=Sehat, Kuning=Waspada, Merah=Terinfeksi).Kriteria: Peta dapat diakses offline menggunakan MBTiles; render time layer 1.000 pohon < 1.5 detik.
+	FR-09
+	Flutter App
+	Quarantine & Treatment Workflow
+	P1
+	Deskripsi: Modul bagi Agronomis untuk memverifikasi temuan AI dan menerbitkan perintah kerja tindakan (misal: trenching, aplikasi fungisida Trichoderma).Kriteria: Perubahan status memicu pembaruan warna ikon pohon pada peta seluruh tim.
+	FR-10
+	Backend API
+	Block Health Analytics & Summary
+	P1
+	Deskripsi: API GET /api/blocks/:blockId/inspections untuk menyajikan agregasi tingkat infeksi per blok.Kriteria: Menyediakan statistik persentase pohon sehat vs sakit, tren mingguan, dan sebaran geografis infeksi.
+	FR-11
+	Backend AI
+	Agronomic Explanation Generator
+	P2
+	Deskripsi: Modul penerjemah luaran numerik AI menjadi narasi sebab-akibat agronomi.Kriteria: Menghasilkan deskripsi ringkas mengapa pohon didiagnosis terinfeksi (contoh: "Nilai VOC tinggi (850ppm) & NDVI turun (0.42) mengindikasikan Ganoderma awal").
+	FR-12
+	Flutter App
+	Device Calibration & Diagnostic
+	P2
+	Deskripsi: Antarmuka untuk mengecek kesehatan sensor Arduino UNO Q dan melakukan kalibrasi white balance / zero-point VOC.
+	
+
+________________
+
+
+5. Alur Kerja Pengguna (User Flows)
+5.1 Alur 1: Inspeksi Genggam di Ancak/Blok (Mode Online & Offline Queue)
+1. Mandor membawa unit Arduino UNO Q dan smartphone dengan aplikasi Flutter.
+2. Mandor memilih ID Blok dan menempelkan probe sensor ke pangkal batang / memindai daun kelapa sawit yang ditargetkan.
+3. Aplikasi Flutter menghubungkan diri ke perangkat Arduino UNO Q via Bluetooth LE / Wi-Fi Hotspot lokal.
+4. Mandor menekan tombol "Mulai Pemindaian" di aplikasi Flutter.
+5. Microcontroller STM32 membaca sinyal sensor, sementara Qualcomm QRB2210 menangkap gambar dual-spectrum.
+6. Data sensor dan gambar dikirim dari Arduino UNO Q ke aplikasi Flutter.
+7. Jika Ada Sinyal Seluler (Online):
+   * Perangkat Flutter mengirim data langsung ke Express API (POST /api/inspections/analyze).
+   * Express API menjalankan TensorFlow Inference dan mengembalikan hasil diagnosis secara real-time ke screen Flutter.
+8. Jika Tidak Ada Sinyal (Offline):
+   * Perangkat Flutter menyimpan rekaman inspeksi ke SQLite lokal dengan status PENDING_SYNC.
+   * Data secara otomatis diunggah saat ponsel mendapatkan koneksi internet di kantor divisi (via POST /api/sync/batch).
+5.2 Alur 2: Pemantauan Stasioner di Pos Pembibitan / Pintu Masuk
+1. Perangkat Arduino UNO Q dipasang permanen pada konveyor/gerbang pemindaian bibit (nursery checkpoint).
+2. Bibit kelapa sawit melewatin batas sensor dan kamera otomatis terpicu oleh proximity sensor.
+3. QRB2210 mengirimkan payload data langsung ke Local/Cloud Express Backend via jaringan Wi-Fi LAN Kebun.
+4. Backend menjalankan inferensi TensorFlow secara langsung.
+5. Jika terdeteksi Curvularia Leaf Spot atau Crown Disease tingkat keparahan > 1, sistem mengaktifkan alarm fisik (relay output STM32) dan mencatat flag pembatalan distribusi bibit.
+5.3 Alur 3: Tindak Lanjut Karantina & Perawatan oleh Agronomis
+1. Agronomis membuka aplikasi Flutter (atau Web Dashboard) dan melihat notifikasi temuan penyakit tingkat Severity 2 - 4.
+2. Agronomis membuka Peta Spasial Blok, memilih koordinat pohon yang ditandai merah (Ganoderma Terkonfirmasi).
+3. Agronomis meninjau detail telemetry: Grafik VOC, nilai NDVI, dan hasil pengenalan citra daun/batang.
+4. Agronomis mengisi Form Tindakan Karantina:
+   * Memilih opsi: Sanasi Parit Isolasi, Aplikasi Bio-Fungisida, atau Tumbang Chipping.
+   * Mengatur jadwal eksekusi dan menugaskan ke Tim Laboratorium/Perawatan.
+5. Sistem memperbarui API via PATCH /api/inspections/:id/treatment dan mengubah status status pohon menjadi IN_TREATMENT.
+
+
+________________
+
+
+6. Spesifikasi Data & Kontrak API
+6.1 Endpoints Summary
+POST   /api/inspections/analyze       - Analisis real-time & simpan hasil inspeksi tunggal
+GET    /api/blocks/:blockId/inspections - Mengambil data kesehatan & riwayat inspeksi per blok
+PATCH  /api/inspections/:id/treatment - Memperbarui status tindakan karantina/perawatan
+POST   /api/sync/batch                - Sinkronisasi masal data inspeksi dari mode offline
+6.2 Data Schemas & Payload Examples
+A. POST /api/inspections/analyze
+Melakukan ingest data dari perangkat (atau via Flutter) dan mengembalikan hasil analisis AI.
+
+
+* Request Payload (multipart/form-data):
+
+
+{
+  "device_id": "UNOQ-EST04-NORD012",
+  "block_id": "BLK-N4-0102",
+  "tree_number": 142,
+  "latitude": -1.249281,
+  "longitude": 116.852912,
+  "inspection_timestamp": "2023-10-24T08:30:00Z",
+  "sensor_telemetry": {
+    "ndvi_raw": 0.48,
+    "pri_raw": 0.03,
+    "voc_ppm": 745.2,
+    "stem_impedance_kohm": 12.4,
+    "stem_moisture_pct": 68.5,
+    "ambient_temp_c": 31.2,
+    "ambient_humidity_rh": 84.0
+  }
+}
+
+(File lampiran image: rgb_image [file binary], nir_image [file binary])
+
+
+* Response Payload (200 OK):
+n
+{
+"status": "success",
+"data": {
+"inspection_id": "INSP-20231024-88491",
+"tree_id": "TREE-BLK-N4-0102-142",
+"diagnosis": {
+"primary_disease": "Ganoderma boninense (Basal Stem Rot)",
+"confidence": 0.912,
+"severity_level": 2,
+"severity_label": "MODERATE_INTERNAL_INFECTION",
+"disease_probability_distribution": {
+"ganoderma": 0.912,
+"curvularia": 0.031,
+"crown_disease": 0.012,
+"nutrient_deficiency": 0.045
+}
+},
+"agronomic_explanation": "Sinyal VOC menunjukkan puncak akumulasi senyawa metabolit sekunder (745.2 ppm) dikombinasikan dengan penurunan indeks NDVI (0.48). Kondisi ini mengindikasikan kerusakan vaskular internus akibat serangan Ganoderma tingkat menengah meskipun kanopi fisik belum mengalami pembusukan total.",
+"recommended_actions": [
+"Isolasi parit (Trenching) kedalaman 4m sekeliling pohon ID 142",
+"Aplikasi Trichoderma harzianum pada zone perakaran 500g/pohon",
+"Jadwalkan inspeksi ulang dalam 14 hari"
+]
+}
+}
+
+
+
+##### B. `POST /api/sync/batch`
+Digunakan oleh aplikasi Flutter saat mendapatkan kembali koneksi internet untuk mengirimkan seluruh transaksi offline.
+
+
+* Request Payload (`application/json`):
+
+
+```json
+{
+  "sync_batch_id": "BATCH-SYNC-9921-20231024",
+  "user_id": "USR-MANDOR-044",
+  "inspections": [
+    {
+      "local_id": "LOC-001928",
+      "device_id": "UNOQ-EST04-NORD012",
+      "block_id": "BLK-N4-0102",
+      "tree_number": 143,
+      "latitude": -1.249295,
+      "longitude": 116.852920,
+      "timestamp": "2023-10-24T09:12:10Z",
+      "sensor_telemetry": {
+        "ndvi_raw": 0.72,
+        "pri_raw": 0.08,
+        "voc_ppm": 120.5,
+        "stem_impedance_kohm": 45.1,
+        "stem_moisture_pct": 42.0,
+        "ambient_temp_c": 32.5,
+        "ambient_humidity_rh": 79.0
+      },
+      "image_base64_rgb": "iVBORw0KGgoAAAANSUhEUgAA...",
+      "image_base64_nir": "iVBORw0KGgoAAAANSUhEUgAA..."
+    }
+  ]
+}
+
+* Response Payload (207 Multi-Status):
+
+
+{
+  "status": "batch_completed",
+  "processed_count": 1,
+  "failed_count": 0,
+  "results": [
+    {
+      "local_id": "LOC-001928",
+      "server_inspection_id": "INSP-20231024-88492",
+      "status": "SYNCED",
+      "severity_level": 0
+    }
+  ]
+}
+
+________________
+
+
+7. Kebutuhan Non-Fungsional (Non-Functional Requirements)
+                       SPESIFIKASI OPERASIONAL & PERFORMA
++-----------------------------------------------------------------------------------+
+|  Performa Inference  |  Latensi Online < 5d  |  Latensi Edge < 1.5d               |
+|  Daya Tahan Fisik    |  Rating IP67          |  Suhu Operasional -10C s.d. 65C    |
+|  Konektivitas        |  Offline-First Sync   |  Auto-Retry Backup Buffer          |
+|  Keamanan Data       |  AES-256 (At-Rest)    |  TLS 1.3 (In-Transit) + HMAC       |
++-----------------------------------------------------------------------------------+
+7.1 Performa Latensi Inferensi
+* Inference Pipeline Online: Total latensi waktu respon dari pengiriman data di Flutter hingga menerima payload diagnosis AI tidak boleh melebihi 5 detik pada koneksi 4G (atau 1.5 detik pada edge inference lokal QRB2210).
+* Database Spacial Spatial Query: Pencarian status kesehatan pohon dalam radius 500 meter harus selesai di bawah 200 milidetik.
+7.2 Ketahanan Lingkungan Kebun (Hardware Hardening)
+* Perangkat keras Arduino UNO Q enclosure harus tersertifikasi IP67 (Tahan masuknya debu tanah sawit dan rendaman air hingga 1 meter).
+* Sensor probe dan kamera harus beroperasi normal pada kelembaban udara relatif > 90% RH dan paparan suhu ekstrem hingga 65°C.
+* Kompensasi Cahaya Canopy: Perangkat lunak STM32 harus mengimplementasikan algoritma autokalibrasi untuk menetralkan efek pembiasan cahaya akibat tutupan pelepah sawit (canopy light noise).
+7.3 Keamanan API & Perangkat
+* Perangkat Autentikasi: Komunikasi antara Arduino UNO Q, Flutter App, dan Backend Express wajib menggunakan enkripsi TLS 1.3 dengan mekanisme autentikasi HMAC SHA-256 Signatures berbasis token unik perangkat (device_token).
+* Proteksi Data Storage: Database SQLite pada perangkat Flutter dan Linux QRB2210 harus terenkripsi dengan algoritma AES-256 (SQLCipher).
+7.4 Keandalan Sinkronisasi Offline (Data Integrity)
+* Modul sinkronisasi Flutter harus memiliki kapabilitas Automatic Exponential Backoff Retry saat koneksi seluler tidak stabil.
+* Menjamin tidak ada transaksi ganda (idempotency) pada backend menggunakan UUID hash unik per inspeksi.
+
+
+________________
+
+
+8. Metrik Keberhasilan & Peta Jalan Rilis
+8.1 Metrik Keberhasilan (KPIs)
+* Akurasi Deteksi Dini Ganoderma: Akurasi fusi model AI $\ge 88%$ pada sampel terinfeksi Severity 1 (diverifikasi oleh pengujian sampel DNA/PCR laboratorium).
+* Reduction of Disease Spread Rate: Penurunan tingkat penyebaran infeksi Ganoderma baru sebesar $\ge 35%$ di blok pilot dalam waktu 12 bulan.
+* Data Sync Reliability: $99.9%$ sukses rate sinkronisasi data dari mode offline ke backend tanpa korupsi data.
+* User Adoption: $\ge 90%$ Mandor Sensus secara mandiri menggunakan aplikasi Flutter tanpa bantuan manual teknis setelah 2 minggu pelatihan.
+8.2 Peta Jalan Rilis (Release Milestones)
+        Q1: MVP                      Q2: v1.0                     Q3: v1.2
++------------------------+   +------------------------+   +------------------------+
+| - Integration Test     |   | - Cloud-to-Edge Sync   |   | - Spatial Analytics    |
+| - Basic Sensor Board   | -->| - Multi-Modal Models   | -->| - Automated Work Order |
+| - Offline SQLite App   |   | - IP67 Field Casing    |   | - Disease Heatmaps     |
++------------------------+   +------------------------+   +------------------------+
+Fase 1: Minimal Viable Product (MVP) — Target: Akhir Q1
+* Penggabungan sensor fisik dasar pada STM32 Arduino UNO Q (VOC & NDVI).
+* Aplikasi Flutter versi awal dengan penyimpanan lokal SQLite dan pemindaian manual.
+* Backend Express.js dengan API ingest data dan model TensorFlow single-input (citra saja).
+* Uji coba terbatas pada 1 Blok Kebun Pilot (100 Pohon).
+Fase 2: Field-Ready Release (v1.0) — Target: Akhir Q2
+* Implementasi lengkap fusi data multi-modal (Sensor Telemetry + Citra RGB/NIR) di TensorFlow.
+* Komputerisasi penuh casing perangkat keras Arduino UNO Q berstandar industri IP67.
+* Fitur offline-first sync batch lengkap di Flutter dan penanganan rintangan jaringan.
+* Penggelaran sistem pada 1 Divisi Kebun (approx. 1.000 Hektar).
+Fase 3: Enterprise Spatial Edition (v1.2) — Target: Akhir Q3
+* Integrasi GIS Spasial Mapbox lengkap pada aplikasi Flutter (Peta Haba/Heatmap Sebaran Spora).
+* Modul Penjelasan Agronomi Otomatis (Agronomic Generator) pada REST API Express.
+* Fitur alur kerja penugasan tindakan karantina otomatis dari Agronomis ke Pekerja Lapangan.
+* Integrasi dengan Sistem Manajemen Enterprise (ERP) Perkebunan.
+
+
+________________
+
+
+9. Analisis Risiko & Mitigasi
+Kategori Risiko
+	Deskripsi Risiko
+	Tingkat Dampak
+	Rencana Mitigasi
+	Hardware / Sensor
+	Sensor VOC terpolusi minyak sawit/lumpur saat penancapan probe ke pangkal batang.
+	Tinggi
+	Merancang probe dengan membran pelindung PTFE Hydrophobic dan menambahkan rutinitas kalibrasi udara bersih (Self-Cleaning Sequence) sebelum pemindaian.
+	Model AI Noise
+	Variasi pencahayaan tajuk daun yang ekstrim menghasilkan sinyal NIR/NDVI palsu (false positive).
+	Sedang
+	Mengimplementasikan koreksi pencahayaan otomatis via sensor radiasi PAR di STM32 dan augmentasi data pencahayaan pada dataset latihan ResNet50.
+	Operasional Kebun
+	Perangkat pintar kehabisan daya di tengah area blok jauh dari pos pengisian daya.
+	Sedang
+	Perangkat Arduino UNO Q dilengkapi baterai LiFePO4 terintegrasi dengan daya tahan 14 jam kerja kontinu + dukungan pengisian daya sel surya ringkas (Solar Pack).
+	Keamanan Data
+	Kehilangan perangkat genggam (Smartphone/Arduino) di dalam area perkebunan yang luas.
+	Rendah
+	Implementasi penghapusan data jarak jauh (Remote Wipe) pada Flutter SQLite dan enkripsi disk penuh pada QRB2210 Linux core.
