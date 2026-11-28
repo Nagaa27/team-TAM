@@ -56,35 +56,41 @@ const RECOMMENDATION_CATALOG = {
 };
 
 /**
- * Build a Flutter-ready recommendation payload from UNO Q output,
+ * Build a frontend-ready recommendation payload from uno-q-gemini output,
  * sensor telemetry (including soil_ph), and cleaned image metadata.
  */
 function buildFlutterResponse({ unoQResult, sensorTelemetry, sensorSource, imageAnalysis, scenario }) {
     const template = RECOMMENDATION_CATALOG[scenario] || RECOMMENDATION_CATALOG.HEALTHY;
-    const isFault = scenario === 'SENSOR_FAULT' || unoQResult.status === 'hardware_fault';
+    const isFault = scenario === 'SENSOR_FAULT';
+    const geminiResult = unoQResult.result || {};
 
     return {
-        status: unoQResult.status,
+        status: unoQResult.status || 'success',
         mode: unoQResult.mode || 'DEMO',
+        simulation: true,
         request_id: unoQResult.request_id,
-        processed_by: `BACKEND-BRIDGE -> ${unoQResult.processed_by || 'UNO-Q-LOCAL-BRIDGE'}`,
-        latency_ms: unoQResult.latency_ms,
-        diagnosis: isFault ? null : unoQResult.diagnosis,
-        evidence: unoQResult.evidence || [],
+        processed_by: 'BACKEND-BRIDGE -> UNO-Q-GEMINI',
+        scenario: unoQResult.scenario || scenario,
+        diagnosis: isFault ? null : {
+            scenario,
+            summary: geminiResult.summary || template.summary
+        },
         sensor_telemetry: {
             ...sensorTelemetry,
             source: sensorSource
         },
+        processed_telemetry: unoQResult.processed_telemetry || null,
         image_analysis: imageAnalysis,
         recommendation: {
             priority: template.priority,
-            summary: template.summary,
-            uno_q_note: unoQResult.recommended_action,
-            actions: template.actions,
+            summary: geminiResult.summary || template.summary,
+            next_step: geminiResult.next_step || template.actions[0],
+            actions: geminiResult.next_step
+                ? [geminiResult.next_step, ...template.actions]
+                : template.actions,
             agronomic_explanation: template.agronomic_explanation
         },
-        recommended_action: unoQResult.recommended_action,
-        disclaimer: unoQResult.disclaimer || 'SIMULATION ONLY. NOT A FIELD DIAGNOSIS.',
+        disclaimer: unoQResult.disclaimer || 'SIMULASI SAJA. BUKAN DIAGNOSIS LAPANGAN.',
         context: unoQResult.context
     };
 }
