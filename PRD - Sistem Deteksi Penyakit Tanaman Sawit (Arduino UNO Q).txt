@@ -2,6 +2,9 @@
 Sistem Deteksi Dini Penyakit Tanaman Kelapa Sawit Berbasis IoT & AI Multi-Modal
 ________________
 
+> **REVISI SUMBER SPESIFIKASI (2026-11-28)**
+> Versi saat ini adalah **prototype presentasi dummy**, bukan sistem diagnosis lapangan. Bagian-bagian lama yang menyebut akurasi produksi, deteksi presimptomatis terverifikasi, atau penanganan otomatis diperluas menjadi target masa depan. Untuk MVP, hasil hanya disebut **Estimasi Risiko Simulasi** dan selalu bertanda `DEMO`. Komunikasi perangkat diprioritaskan melalui Wi-Fi LAN/hotspot atau USB-C/serial; BLE menjadi fallback, bukan jalur utama untuk citra.
+
 
 1. Ringkasan Eksekutif & Tujuan Produk
 1.1 Latar Belakang
@@ -406,3 +409,119 @@ Kategori Risiko
 	Kehilangan perangkat genggam (Smartphone/Arduino) di dalam area perkebunan yang luas.
 	Rendah
 	Implementasi penghapusan data jarak jauh (Remote Wipe) pada Flutter SQLite dan enkripsi disk penuh pada QRB2210 Linux core.
+________________
+
+10. Revisi Implementasi untuk Demo Presentasi
+
+### 10.1 Tujuan Demo
+Membuktikan alur presentasi end-to-end:
+
+1. pengguna memilih blok/pohon atau skenario;
+2. aplikasi mengirim payload JSON ke Arduino UNO Q;
+3. UNO Q memproses skenario secara deterministik;
+4. aplikasi menampilkan respons, confidence, severity, dan rekomendasi simulasi.
+
+Demo tidak perlu model TensorFlow, sensor fisik aktual, atau koneksi cloud. Semua hasil wajib diberi label `DEMO / SIMULATION` dan memiliki disclaimer bahwa hasil bukan diagnosis lapangan.
+
+### 10.2 Alur Koneksi Presentasi
+Koneksi yang direkomendasikan:
+
+* **Utama:** ponsel terhubung ke Wi-Fi hotspot UNO Q atau LAN demo, lalu memanggil `POST /api/demo/analyze`.
+* **Alternatif:** aplikasi terhubung melalui USB-C/serial bridge ke QRB2210, terutama bila Wi-Fi tidak tersedia.
+* **Fallback:** aplikasi memanggil mock server lokal atau memakai map skenario di Flutter hanya untuk presentasi UI.
+* **Tidak direkomendasikan untuk MVP:** BLE sebagai jalur payload utama karena payload citra dan recovery link kurang praktis.
+
+### 10.3 Skenario Demo P0
+
+| Skenario | Hasil UI | Severity | Confidence |
+|---|---|---:|---:|
+| HEALTHY | Sehat - simulasi | 0 | 95% |
+| GANODERMA_RISK | Risiko Ganoderma - simulasi | 2 | 91% |
+| LEAF_SPOT | Risiko bercak daun - simulasi | 2 | 89% |
+| NUTRIENT_DEFICIENCY | Defisiensi hara - simulasi | 1 | 87% |
+| SENSOR_FAULT | Sensor perlu diperiksa | Unknown | Tidak ditampilkan |
+
+Mapping skenario dapat dibaca dari input JSON atau tombol UI demo. Nilai sensor ditampilkan sebagai contoh dan tidak boleh disajikan sebagai hasil pengukuran nyata.
+
+### 10.4 Kontrak API Demo
+
+**Endpoint:** `POST /api/demo/analyze`
+
+**Request wajib:**
+
+* `request_id`
+* `device_id`
+* `block_id`
+* `tree_number`
+* `scenario`
+* `simulation: true`
+* `sensor_telemetry` 
+
+**Response wajib:**
+
+* `status`
+* `mode: DEMO`
+* `request_id`
+* `processed_by`
+* `latency_ms`
+* `diagnosis`
+* `evidence`
+* `recommended_action`
+* `disclaimer`
+
+Kode response:
+
+* `200`: skenario dikenali dan berhasil diproses;
+* `400`: payload atau skenario tidak valid;
+* `503`: bridge UNO Q atau processor demo tidak tersedia.
+
+### 10.5 Komponen Teknologi Demo
+
+* **UNO Q:** HTTP bridge Python/Flask atau Node.js/Express pada QRB2210.
+* **STM32:** dapat memakai data simulasi dari MCU atau dipassing melalui Linux bridge.
+* **Flutter:** layar pemilihan blok/pohon, status koneksi, payload preview, progress processing, hasil, dan riwayat lokal.
+* **Backend:** tidak diperlukan untuk demo MVP. Cloud hanya dapat menjadi fallback UI bila UNO Q tidak tersedia.
+
+### 10.6 Revisi Acceptance Criteria Demo
+
+* FR-01 hingga FR-12 dari PRD lama dipertahankan sebagai backlog produksi, tetapi tidak semua menjadi syarat presentasi.
+* D-01: demo dapat dijalankan tanpa koneksi internet.
+* D-02: satu skenario dapat dikirim dan dikembalikan dalam waktu kurang dari 2 detik pada koneksi LAN/hotspot.
+* D-03: UNO Q mengirim response JSON yang dapat diterima Flutter tanpa artificial delay.
+* D-04: hasil selalu menampilkan `DEMO / SIMULATION` dan disclaimer.
+* D-05: kondisi sensor fault tidak dinyatakan sebagai penyakit.
+* D-06: riwayat lima skenario tetap tersimpan setelah aplikasi restart.
+* D-07: fallback saat UNO Q terputus terlihat sebagai status, bukan mengirim hasil palsu diam-diam.
+* D-08: demo dapat digunakan pada satu ponsel, satu UNO Q, dan satu video monitor presentasi.
+
+### 10.7 Phase Release Maksimum untuk Presentasi
+
+**MVP Demo (1-2 hari)**
+* HTTP bridge UNO Q.
+* Mock sensor dari JSON/scenario.
+* Flutter/UI web hasil presentasi.
+* Tampilan status dan riwayat lokal.
+
+**Demo Lengkap (3-5 hari)**
+* Sensor reading nyata bila tersedia.
+* RGB image capture dummy atau sample foto.
+* Animasi pengiriman dan pemrosesan.
+* Peta blok statis dengan status pohon.
+* Work-flow review agronomis sebagai simulasi.
+
+**Produksi Berkala (setelah validasi lapangan)**
+* Kalibrasi sensor dan dataset berlabel.
+* Pelatihan/model risk scoring.
+* Offline sync batch dan PostgreSQL/PostGIS.
+* Uji lapangan blind, keamanan, enkripsi, serta sertifikasi perangkat.
+
+### 10.8 KPI yang Tepat untuk Presentasi
+
+* keberhasilan transfer app-to-UNO-Q-to-app;
+* waktu respons demonstrasi;
+* kelengkapan lima skenario;
+* stabilitas saat koneksi putus/hidup;
+* kejelasan bahwa hasil adalah simulasi;
+* kemudahan user menjalankan demo tanpa instruksi teknis.
+
+KPI lama seperti akurasi 88%, penurunan penyebaran 35%, dan IP67 dipindahkan ke target **validasi produksi** dan tidak digunakan sebagai hasil demo.

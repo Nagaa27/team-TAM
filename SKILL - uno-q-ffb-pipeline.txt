@@ -1,8 +1,11 @@
 ﻿SKILL.md: uno-q-ffb-pipeline
 ---
 name: uno-q-ffb-pipeline
-description: End-to-end technical blueprint and workflow guide for deploying Arduino UNO Q multi-modal sensor fusion (STM32U585) and local HTTP/vision bridging (Qualcomm Dragonwing QRB2210) for real-time oil palm disease detection (Ganoderma BSR, leaf spot, crown disease, and nutrient stress).
+description: Technical blueprint for the current presentation prototype and the future Arduino UNO Q disease-risk system. Covers a deterministic dummy inference demo, real end-to-end UNO Q HTTP communication, sensor contracts, Flutter integration, and an offline-first field workflow.
 ---
+
+> **SOURCE OF TRUTH REVISION (2026-11-28)**
+> This skill is implemented in two stages. The **Demo MVP** performs deterministic scenario simulation and must label every result as _demo/simulation_, not disease diagnosis. The **Production Phase** requires validated datasets, calibrated sensors, agronomist confirmation, and formal clinical/field trials. Any old text below that conflicts with this revision is superseded by this section.
 
 
 
@@ -177,3 +180,107 @@ Hardware & Field Gotchas
 * Trunk Hardness & Electrode Contact: Mature oil palm trunks develop thick, fibrous bark layers. Shallow impedance probes yield inaccurate moisture/resistivity readings. Probe pins must penetrate at least 25-30 mm into the living cambium layer for valid infection diagnostics.
 * Canopy Light Fluctuations: Direct sunlight filtered through fronds creates extreme shadow contrast, throwing off RGB/NIR spectral leaf reflectance calculations. Implement auto-exposure calibration against a standardized diffuse white reference tile before taking block measurements.
 * Inter-Core UART Buffer Overflow: Streaming high-frequency sensor feeds from the STM32 core while transferring large base64 image chunks on the QRB2210 Linux core can saturate the hardware serial bus. Always pass image file paths/pointers across cores rather than raw image bytes.
+
+
+## Demo MVP Scope
+
+### In-scope
+* Flutter mobile app or responsive web app for the presentation.
+* Manual selection of a palm/block and one of five deterministic scenarios: HEALTHY, GANODERMA_RISK, LEAF_SPOT, NUTRIENT_DEFICIENCY, or SENSOR_FAULT.
+* Optional manual sensor sliders when a hardware device is unavailable.
+* UNO Q local HTTP endpoint that receives JSON and returns a deterministic demo result.
+* A result panel showing primary condition, confidence, severity, input summary, and recommended _next inspection action_.
+* An animation/status sequence for the presentation: Sent -> UNO Q received -> Processing -> Result returned.
+* SQLite or browser local storage for recent demo history.
+* Server fallback for UI-only demonstrations.
+
+### Out-of-scope
+* Real clinical Ganoderma diagnosis.
+* Claims of presymptomatic detection.
+* Multi-modal AI model training.
+* Automatic fungicide dosing or pest-control commands.
+* Autonomous quarantine, remote machine control, or field-wide work-order publishing.
+* Production-grade biometric, hardware safety, or PLC certification.
+
+### Priority flow
+1. User selects block and palm tree.
+2. App sends demo telemetry to UNO Q through `POST /api/demo/analyze`.
+3. UNO Q validates required fields and verifies the selected scenario.
+4. QRB2210 executes local deterministic processing and prepares a JSON result.
+5. App displays the result in a non-production UI with an explicit `DEMO / SIMULATION` label.
+6. Optional result is saved locally and visible in the demo history.
+
+### Demo request
+```json
+{
+  "request_id": "demo-2026-001",
+  "device_id": "UNOQ-DEMO-01",
+  "block_id": "BLK-A01",
+  "tree_number": 42,
+  "scenario": "GANODERMA_RISK",
+  "simulation": true,
+  "sensor_telemetry": {
+    "ndvi_raw": 0.48,
+    "voc_ppm": 745.2,
+    "stem_impedance_kohm": 12.4,
+    "stem_moisture_pct": 68.5,
+    "ambient_temp_c": 31.2,
+    "ambient_humidity_rh": 84.0
+  }
+}
+```
+
+### Demo response
+```json
+{
+  "status": "success",
+  "mode": "DEMO",
+  "request_id": "demo-2026-001",
+  "processed_by": "UNO-Q-LOCAL-BRIDGE",
+  "latency_ms": 120,
+  "diagnosis": {
+    "primary_condition": "GANODERMA_RISK",
+    "confidence": 0.91,
+    "severity_level": 2,
+    "severity_label": "HIGH_RISK_SIMULATION"
+  },
+  "evidence": [
+    "Elevated simulated VOC reading",
+    "Lower simulated NDVI reading"
+  ],
+  "recommended_action": "Demo: mark as needing visual agronomist review",
+  "disclaimer": "SIMULATION ONLY. NOT A FIELD DIAGNOSIS."
+}
+```
+
+### Deterministic scenario mappings
+* `HEALTHY`: healthy result, severity 0, confidence 0.95.
+* `GANODERMA_RISK`: Ganoderma-risk simulation, severity 2, confidence 0.91.
+* `LEAF_SPOT`: leaf-spot simulation, severity 2, confidence 0.89.
+* `NUTRIENT_DEFICIENCY`: nutrient-deficiency simulation, severity 1, confidence 0.87.
+* `SENSOR_FAULT`: unknown condition, hardware-fault status, no diagnosis confidence.
+
+### UNO Q implementation contract
+* Use an HTTP server on the Linux QRB2210 core, for example Flask or Express, on an isolated/presentation network.
+* Accept JSON at `POST /api/demo/analyze`.
+* Validate `request_id`, `device_id`, `scenario`, and `sensor_telemetry`.
+* Return HTTP 200 for a recognized scenario, 400 for invalid JSON/schema, and 503 for the demo processor being unavailable.
+* Support CORS only for configured demo clients.
+* Return HTTP immediately; no real AI or cloud dependency is required for demo mode.
+* Log request ID and timestamp only; do not log sensitive user credentials.
+
+### MCU and app responsibilities
+* STM32: collect or simulate sensor values and expose a stable JSON-ready payload.
+* QRB2210: receive the payload, run deterministic mapping, and serve the local HTTP endpoint.
+* Flutter/app: send HTTP, show states and result, cache recent entries locally, and never claim that the result is a verified diagnosis.
+* Backend/cloud: optional and not required for the demo. A mock backend may be used only as a fallback screen.
+
+### Acceptance criteria
+* UI loads without internet access.
+* The app sends a payload to UNO Q and receives a result in less than 2 seconds on the demo LAN/hotspot.
+* All five scenarios return stable, repeatable results.
+* `SENSOR_FAULT` is visibly different from a disease result and does not show confidence.
+* The UI always displays `DEMO / SIMULATION` and the medical/agronomic disclaimer.
+* Demo history survives app restarts.
+* An invalid payload returns a visible error, not a fake diagnosis.
+* The presentation flow works using UNO Q, even if the real sensors or cloud backend are disconnected.
