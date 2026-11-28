@@ -317,67 +317,72 @@ class _JsonAccordion extends StatelessWidget {
   Widget build(BuildContext context) {
     return AppCard(
       padding: EdgeInsets.zero,
-      onTap: onToggle,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(12, 10, 8, 10),
-            child: Row(
-              children: [
-                Container(
-                  height: 34,
-                  width: 34,
-                  decoration: BoxDecoration(
-                    color: AppColors.accent.withValues(alpha: 0.22),
-                    borderRadius: BorderRadius.circular(AppRadii.control),
+          InkWell(
+            onTap: onToggle,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(12, 10, 8, 10),
+              child: Row(
+                children: [
+                  Container(
+                    height: 34,
+                    width: 34,
+                    decoration: BoxDecoration(
+                      color: AppColors.accent.withValues(alpha: 0.22),
+                      borderRadius: BorderRadius.circular(AppRadii.control),
+                    ),
+                    child: const Icon(
+                      Icons.code,
+                      size: 18,
+                      color: AppColors.primary,
+                    ),
                   ),
-                  child: const Icon(
-                    Icons.code,
-                    size: 18,
-                    color: AppColors.primary,
-                  ),
-                ),
-                const SizedBox(width: AppSpacing.sm),
-                const Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Lihat JSON Payload',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w700,
+                  const SizedBox(width: AppSpacing.sm),
+                  const Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Lihat JSON Payload',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
-                      ),
-                      SizedBox(height: 2),
-                      Text(
-                        'Detail request • 7 parameter telemetry',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(fontSize: 11, color: AppColors.muted),
-                      ),
-                    ],
+                        SizedBox(height: 2),
+                        Text(
+                          'Detail request • 7 parameter telemetry',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 11,
+                            color: AppColors.muted,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-                TextButton(
-                  onPressed: onCopy,
-                  style: _actionStyle,
-                  child: const Text('SALIN'),
-                ),
-                TextButton(
-                  onPressed: onToggle,
-                  style: _actionStyle,
-                  child: Text(expanded ? 'TUTUP' : 'BUKA'),
-                ),
-                Icon(
-                  expanded ? Icons.expand_less : Icons.expand_more,
-                  size: 20,
-                  color: AppColors.muted,
-                ),
-              ],
+                  TextButton(
+                    onPressed: onCopy,
+                    style: _actionStyle,
+                    child: const Text('SALIN'),
+                  ),
+                  TextButton(
+                    onPressed: onToggle,
+                    style: _actionStyle,
+                    child: Text(expanded ? 'TUTUP' : 'BUKA'),
+                  ),
+                  Icon(
+                    expanded ? Icons.expand_less : Icons.expand_more,
+                    size: 20,
+                    color: AppColors.muted,
+                  ),
+                ],
+              ),
             ),
           ),
           if (expanded)
