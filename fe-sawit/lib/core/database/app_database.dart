@@ -6,14 +6,24 @@ import 'package:sqflite/sqflite.dart';
 /// The schema mirrors the PRD field list. Bump [schemaVersion] and add a branch
 /// in [_upgradeSchema] for every future change; never edit version 1 in place.
 class AppDatabase {
-  AppDatabase._();
+  AppDatabase._({DatabaseFactory? factory, String? path})
+      : _factory = factory,
+        _pathOverride = path;
 
+  /// Device instance.
   static final AppDatabase instance = AppDatabase._();
+
+  /// Test instance backed by `sqflite_common_ffi`.
+  AppDatabase.forTesting({required DatabaseFactory factory, required String path})
+      : _factory = factory,
+        _pathOverride = path;
 
   static const databaseName = 'smart_palm_oil.db';
   static const schemaVersion = 1;
   static const inspectionsTable = 'inspections';
 
+  final DatabaseFactory? _factory;
+  final String? _pathOverride;
   Database? _database;
 
   Future<Database> get database async => _database ??= await _open();
@@ -25,12 +35,15 @@ class AppDatabase {
   }
 
   Future<Database> _open() async {
-    final path = p.join(await getDatabasesPath(), databaseName);
-    return openDatabase(
+    final factory = _factory ?? databaseFactory;
+    final path = _pathOverride ?? p.join(await factory.getDatabasesPath(), databaseName);
+    return factory.openDatabase(
       path,
-      version: schemaVersion,
-      onCreate: _createSchema,
-      onUpgrade: _upgradeSchema,
+      options: OpenDatabaseOptions(
+        version: schemaVersion,
+        onCreate: _createSchema,
+        onUpgrade: _upgradeSchema,
+      ),
     );
   }
 

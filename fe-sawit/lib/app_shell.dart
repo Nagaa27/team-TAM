@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'features/dashboard/presentation/dashboard_page.dart';
 import 'features/history/presentation/history_page.dart';
 import 'features/inspection/data/inspection_repository.dart';
-import 'features/inspection/presentation/inspection_page.dart';
+import 'features/inspection/presentation/inspection_flow_page.dart';
 import 'features/settings/presentation/settings_page.dart';
 
 /// Simple bottom-navigation shell. Pages keep their state via IndexedStack.
@@ -32,7 +32,7 @@ class _AppShellState extends State<AppShell> {
             onStartInspection: () => _select(1),
             onOpenSettings: () => _select(3),
           ),
-          const InspectionPage(),
+          const InspectionFlowPage(),
           HistoryPage(repository: widget.inspectionRepository),
           const SettingsPage(),
         ],
