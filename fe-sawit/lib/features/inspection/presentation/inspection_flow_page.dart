@@ -46,7 +46,8 @@ class _InspectionFlowPageState extends State<InspectionFlowPage> {
     }
     _deviceIdSeeded = true;
     _deviceIdController.text =
-        context.read<DeviceCubit>().state.deviceId ?? AppConstants.defaultDeviceId;
+        context.read<DeviceCubit>().state.deviceId ??
+        AppConstants.defaultDeviceId;
   }
 
   @override
@@ -145,7 +146,10 @@ class _InspectionFlowPageState extends State<InspectionFlowPage> {
             _Step.scenario => _buildScenarioStep(),
             _Step.form => _buildFormStep(),
             _Step.preview => _buildPreviewStep(state),
-            _Step.result => InspectionResultView(state: state, onRestart: _restart),
+            _Step.result => InspectionResultView(
+              state: state,
+              onRestart: _restart,
+            ),
           };
         },
       ),
@@ -180,7 +184,6 @@ class _InspectionFlowPageState extends State<InspectionFlowPage> {
       ],
     );
   }
-
 
   Widget _buildFormStep() {
     return Form(
@@ -234,7 +237,6 @@ class _InspectionFlowPageState extends State<InspectionFlowPage> {
     );
   }
 
-
   Widget _buildPreviewStep(InspectionState state) {
     final request = _request;
     if (request == null) {
@@ -243,7 +245,9 @@ class _InspectionFlowPageState extends State<InspectionFlowPage> {
 
     return PreviewPayloadView(
       request: request,
-      errorMessage: state.phase == InspectionPhase.failure ? state.errorMessage : null,
+      errorMessage: state.phase == InspectionPhase.failure
+          ? state.errorMessage
+          : null,
       isBusy: state.isBusy,
       onSend: _send,
       onEditData: () => _goTo(_Step.form),
@@ -251,4 +255,3 @@ class _InspectionFlowPageState extends State<InspectionFlowPage> {
     );
   }
 }
-

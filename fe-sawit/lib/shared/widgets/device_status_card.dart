@@ -22,12 +22,12 @@ class DeviceStatusCard extends StatelessWidget {
   final VoidCallback? onConfigure;
 
   StatusTone get _tone => switch (status) {
-        DeviceConnectionStatus.connected => StatusTone.healthy,
-        DeviceConnectionStatus.connecting => StatusTone.warning,
-        DeviceConnectionStatus.disconnected => StatusTone.warning,
-        DeviceConnectionStatus.connectionError => StatusTone.risk,
-        DeviceConnectionStatus.notConfigured => StatusTone.unknown,
-      };
+    DeviceConnectionStatus.connected => StatusTone.healthy,
+    DeviceConnectionStatus.connecting => StatusTone.warning,
+    DeviceConnectionStatus.disconnected => StatusTone.warning,
+    DeviceConnectionStatus.connectionError => StatusTone.risk,
+    DeviceConnectionStatus.notConfigured => StatusTone.unknown,
+  };
 
   @override
   Widget build(BuildContext context) {

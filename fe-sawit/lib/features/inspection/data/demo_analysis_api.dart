@@ -19,12 +19,18 @@ class DemoAnalysisApi {
     }
 
     try {
-      final response = await _dio.post<Map<String, dynamic>>(analyzePath, data: payload);
+      final response = await _dio.post<Map<String, dynamic>>(
+        analyzePath,
+        data: payload,
+      );
       final data = response.data;
       if (data == null) {
         throw const FormatException('Respons perangkat kosong.');
       }
-      return DemoAnalysisResult.fromResponse(data, expectedRequestId: requestId);
+      return DemoAnalysisResult.fromResponse(
+        data,
+        expectedRequestId: requestId,
+      );
     } on DioException catch (error) {
       throw ApiClient.toApiException(error);
     }

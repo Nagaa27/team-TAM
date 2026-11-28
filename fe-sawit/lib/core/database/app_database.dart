@@ -12,8 +12,10 @@ class AppDatabase {
   static final AppDatabase instance = AppDatabase._(null, null);
 
   /// Test instance backed by `sqflite_common_ffi`.
-  AppDatabase.forTesting({required DatabaseFactory factory, required String path})
-      : this._(factory, path);
+  AppDatabase.forTesting({
+    required DatabaseFactory factory,
+    required String path,
+  }) : this._(factory, path);
 
   static const databaseName = 'smart_palm_oil.db';
   static const schemaVersion = 1;
@@ -33,7 +35,8 @@ class AppDatabase {
 
   Future<Database> _open() async {
     final factory = _factory ?? databaseFactory;
-    final path = _pathOverride ?? p.join(await factory.getDatabasesPath(), databaseName);
+    final path =
+        _pathOverride ?? p.join(await factory.getDatabasesPath(), databaseName);
     return factory.openDatabase(
       path,
       options: OpenDatabaseOptions(
@@ -52,9 +55,14 @@ class AppDatabase {
   }
 
   /// Add `case <version>:` branches here when the schema grows.
-  static Future<void> _upgradeSchema(Database db, int oldVersion, int newVersion) async {}
+  static Future<void> _upgradeSchema(
+    Database db,
+    int oldVersion,
+    int newVersion,
+  ) async {}
 
-  static const _createInspectionsTable = '''
+  static const _createInspectionsTable =
+      '''
 CREATE TABLE $inspectionsTable (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   request_id TEXT NOT NULL UNIQUE,

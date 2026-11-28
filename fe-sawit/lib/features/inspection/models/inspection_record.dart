@@ -79,9 +79,13 @@ class InspectionRecord {
       severityLevel: map['severity_level'] as int?,
       processedBy: map['processed_by'] as String,
       latencyMs: map['latency_ms'] as int?,
-      inspectionTimestamp: DateTime.parse(map['inspection_timestamp'] as String),
+      inspectionTimestamp: DateTime.parse(
+        map['inspection_timestamp'] as String,
+      ),
       responseJson: map['response_json'] as String,
-      processingSource: ProcessingSource.fromDb(map['processing_source'] as String),
+      processingSource: ProcessingSource.fromDb(
+        map['processing_source'] as String,
+      ),
     );
   }
 }

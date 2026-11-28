@@ -52,7 +52,9 @@ void main() {
     });
 
     test('sensor fault fixture carries no sensor readings', () {
-      final telemetry = ScenarioFixture.telemetryFor(AnalysisScenario.sensorFault);
+      final telemetry = ScenarioFixture.telemetryFor(
+        AnalysisScenario.sensorFault,
+      );
       expect(telemetry.values.every((value) => value == null), isTrue);
     });
 

@@ -4,7 +4,14 @@ import '../models/processing_source.dart';
 
 /// Steps of one demo inspection. `processing` is recorded by the device, so the
 /// app only knows validating, sending and the outcome.
-enum InspectionPhase { idle, validating, sending, success, failure, localFallback }
+enum InspectionPhase {
+  idle,
+  validating,
+  sending,
+  success,
+  failure,
+  localFallback,
+}
 
 class InspectionState {
   const InspectionState({
@@ -25,6 +32,7 @@ class InspectionState {
   final String? errorMessage;
   final DateTime? resultTimestamp;
 
-  bool get isBusy => phase == InspectionPhase.validating || phase == InspectionPhase.sending;
+  bool get isBusy =>
+      phase == InspectionPhase.validating || phase == InspectionPhase.sending;
   bool get hasResult => result != null;
 }

@@ -7,7 +7,12 @@ import 'package:smart_palm_oil/features/inspection/models/processing_source.dart
 void main() {
   group('LocalSimulation', () {
     DemoAnalyzeRequest requestFor(AnalysisScenario scenario) =>
-        DemoAnalyzeRequest.create(deviceId: 'UNOQ-DEMO-001', blockId: 'BLK-A01', treeNumber: 7, scenario: scenario);
+        DemoAnalyzeRequest.create(
+          deviceId: 'UNOQ-DEMO-001',
+          blockId: 'BLK-A01',
+          treeNumber: 7,
+          scenario: scenario,
+        );
 
     test('maps every scenario deterministically', () {
       final expected = {
@@ -28,7 +33,9 @@ void main() {
     });
 
     test('sensor fault has no diagnosis, confidence, or severity', () {
-      final result = LocalSimulation.run(requestFor(AnalysisScenario.sensorFault));
+      final result = LocalSimulation.run(
+        requestFor(AnalysisScenario.sensorFault),
+      );
 
       expect(result.status, 'hardware_fault');
       expect(result.primaryCondition, isNull);
@@ -38,7 +45,9 @@ void main() {
     });
 
     test('produces a record tagged LOCAL_SIMULATION, never UNO_Q', () {
-      final result = LocalSimulation.run(requestFor(AnalysisScenario.ganodermaRisk));
+      final result = LocalSimulation.run(
+        requestFor(AnalysisScenario.ganodermaRisk),
+      );
 
       final record = result.toRecord(
         deviceId: 'UNOQ-DEMO-001',

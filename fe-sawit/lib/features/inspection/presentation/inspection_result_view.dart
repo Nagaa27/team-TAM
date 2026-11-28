@@ -47,7 +47,10 @@ class InspectionResultView extends StatelessWidget {
                   Expanded(
                     child: Text(
                       result.primaryCondition ?? 'Sensor Perlu Diperiksa',
-                      style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+                      style: const TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
                   StatusBadge(
@@ -65,7 +68,8 @@ class InspectionResultView extends StatelessWidget {
               if (result.severityLevel != null)
                 _MetricRow(
                   label: 'Severity',
-                  value: 'Level ${result.severityLevel}'
+                  value:
+                      'Level ${result.severityLevel}'
                       '${result.severityLabel == null ? '' : ' (${result.severityLabel})'}',
                 ),
               if (result.confidence == null && result.severityLevel == null)
@@ -74,15 +78,24 @@ class InspectionResultView extends StatelessWidget {
                   style: TextStyle(fontSize: 13, color: AppColors.muted),
                 ),
               const Divider(height: AppSpacing.lg),
-              const Text('Evidence simulasi', style: TextStyle(fontWeight: FontWeight.w600)),
+              const Text(
+                'Evidence simulasi',
+                style: TextStyle(fontWeight: FontWeight.w600),
+              ),
               const SizedBox(height: AppSpacing.xs),
               for (final item in result.evidence)
                 Padding(
                   padding: const EdgeInsets.only(bottom: AppSpacing.xs),
-                  child: Text('• ${_evidenceText(item)}', style: const TextStyle(fontSize: 13)),
+                  child: Text(
+                    '• ${_evidenceText(item)}',
+                    style: const TextStyle(fontSize: 13),
+                  ),
                 ),
               const SizedBox(height: AppSpacing.sm),
-              const Text('Rekomendasi simulasi', style: TextStyle(fontWeight: FontWeight.w600)),
+              const Text(
+                'Rekomendasi simulasi',
+                style: TextStyle(fontWeight: FontWeight.w600),
+              ),
               const SizedBox(height: AppSpacing.xs),
               Text(
                 _recommendationText(result.recommendedAction),
@@ -96,18 +109,31 @@ class InspectionResultView extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _MetaRow(label: 'Device ID', value: state.request?.deviceId ?? '-'),
+              _MetaRow(
+                label: 'Device ID',
+                value: state.request?.deviceId ?? '-',
+              ),
               _MetaRow(label: 'Block ID', value: state.request?.blockId ?? '-'),
-              _MetaRow(label: 'Pohon', value: state.request?.treeNumber.toString() ?? '-'),
-              _MetaRow(label: 'Skenario', value: state.request?.scenario.code ?? '-'),
+              _MetaRow(
+                label: 'Pohon',
+                value: state.request?.treeNumber.toString() ?? '-',
+              ),
+              _MetaRow(
+                label: 'Skenario',
+                value: state.request?.scenario.code ?? '-',
+              ),
               _MetaRow(label: 'Processed by', value: result.processedBy),
               _MetaRow(
                 label: 'Latency',
-                value: result.latencyMs == null ? 'Tidak tersedia' : '${result.latencyMs} ms',
+                value: result.latencyMs == null
+                    ? 'Tidak tersedia'
+                    : '${result.latencyMs} ms',
               ),
               _MetaRow(
                 label: 'Waktu',
-                value: state.resultTimestamp == null ? '-' : formatTimestamp(state.resultTimestamp!),
+                value: state.resultTimestamp == null
+                    ? '-'
+                    : formatTimestamp(state.resultTimestamp!),
               ),
             ],
           ),
@@ -118,7 +144,8 @@ class InspectionResultView extends StatelessWidget {
           style: const TextStyle(fontSize: 12, color: AppColors.muted),
         ),
         const SizedBox(height: AppSpacing.lg),
-        if (onRestart != null) AppButton(label: 'Inspeksi lagi', onPressed: onRestart),
+        if (onRestart != null)
+          AppButton(label: 'Inspeksi lagi', onPressed: onRestart),
       ],
     );
   }
@@ -132,9 +159,13 @@ class InspectionResultView extends StatelessWidget {
       final value = item['value'];
       final unit = item['unit'];
       final description = item['description'];
-      final measurement =
-          parameter == null ? null : '$parameter: $value${unit == null ? '' : ' $unit'}';
-      return [?measurement, if (description != null) '$description'].join(' - ');
+      final measurement = parameter == null
+          ? null
+          : '$parameter: $value${unit == null ? '' : ' $unit'}';
+      return [
+        ?measurement,
+        if (description != null) '$description',
+      ].join(' - ');
     }
     return item.toString();
   }
@@ -162,7 +193,9 @@ class _MetricRow extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: AppSpacing.xs),
       child: Row(
         children: [
-          Expanded(child: Text(label, style: const TextStyle(color: AppColors.muted))),
+          Expanded(
+            child: Text(label, style: const TextStyle(color: AppColors.muted)),
+          ),
           Text(value, style: const TextStyle(fontWeight: FontWeight.w600)),
         ],
       ),
@@ -185,7 +218,10 @@ class _MetaRow extends StatelessWidget {
         children: [
           SizedBox(
             width: 110,
-            child: Text(label, style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+            child: Text(
+              label,
+              style: const TextStyle(fontSize: 12, color: AppColors.muted),
+            ),
           ),
           Expanded(child: Text(value, style: const TextStyle(fontSize: 12))),
         ],

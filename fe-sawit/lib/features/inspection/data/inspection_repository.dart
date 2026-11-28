@@ -15,7 +15,9 @@ class InspectionRepository {
     }
     final isSensorFault = record.scenario == AnalysisScenario.sensorFault.code;
     if (isSensorFault &&
-        (record.diagnosis != null || record.confidence != null || record.severityLevel != null)) {
+        (record.diagnosis != null ||
+            record.confidence != null ||
+            record.severityLevel != null)) {
       throw ArgumentError(
         'SENSOR_FAULT tidak boleh menyimpan diagnosis, confidence, atau severity.',
       );

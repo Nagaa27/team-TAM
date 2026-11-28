@@ -10,7 +10,8 @@ class ApiException implements Exception {
   final int? statusCode;
 
   @override
-  String toString() => statusCode == null ? message : '$message (HTTP $statusCode)';
+  String toString() =>
+      statusCode == null ? message : '$message (HTTP $statusCode)';
 }
 
 /// Dio factory plus error mapping for the demo endpoint.
@@ -72,7 +73,9 @@ class ApiClient {
       case DioExceptionType.badCertificate:
         return const ApiException('Sertifikat TLS perangkat tidak valid.');
       case DioExceptionType.unknown:
-        return const ApiException('Terjadi kesalahan jaringan yang tidak dikenali.');
+        return const ApiException(
+          'Terjadi kesalahan jaringan yang tidak dikenali.',
+        );
     }
   }
 }

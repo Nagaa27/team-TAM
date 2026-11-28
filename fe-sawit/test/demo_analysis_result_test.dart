@@ -40,7 +40,10 @@ void main() {
       final body = _successResponse()..['mode'] = 'LIVE';
 
       expect(
-        () => DemoAnalysisResult.fromResponse(body, expectedRequestId: 'demo-request-1'),
+        () => DemoAnalysisResult.fromResponse(
+          body,
+          expectedRequestId: 'demo-request-1',
+        ),
         throwsFormatException,
       );
     });
@@ -56,20 +59,18 @@ void main() {
     });
 
     test('keeps sensor fault free of diagnosis fields', () {
-      final result = DemoAnalysisResult.fromResponse(
-        {
-          'status': 'hardware_fault',
-          'mode': 'DEMO',
-          'request_id': 'demo-request-2',
-          'processed_by': 'UNO-Q-LOCAL-BRIDGE',
-          'latency_ms': 8,
-          'diagnosis': null,
-          'evidence': <String>[],
-          'recommended_action': 'Demo: check the sensor connection and calibration',
-          'disclaimer': 'SIMULATION ONLY. NOT A FIELD DIAGNOSIS.',
-        },
-        expectedRequestId: 'demo-request-2',
-      );
+      final result = DemoAnalysisResult.fromResponse({
+        'status': 'hardware_fault',
+        'mode': 'DEMO',
+        'request_id': 'demo-request-2',
+        'processed_by': 'UNO-Q-LOCAL-BRIDGE',
+        'latency_ms': 8,
+        'diagnosis': null,
+        'evidence': <String>[],
+        'recommended_action':
+            'Demo: check the sensor connection and calibration',
+        'disclaimer': 'SIMULATION ONLY. NOT A FIELD DIAGNOSIS.',
+      }, expectedRequestId: 'demo-request-2');
 
       expect(result.primaryCondition, isNull);
       expect(result.confidence, isNull);

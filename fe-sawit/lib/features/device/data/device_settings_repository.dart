@@ -7,7 +7,7 @@ import '../models/device_settings.dart';
 /// SharedPreferencesAsync storage: no blocking platform call on startup.
 class DeviceSettingsRepository {
   DeviceSettingsRepository([SharedPreferencesAsync? preferences])
-      : _preferences = preferences ?? SharedPreferencesAsync();
+    : _preferences = preferences ?? SharedPreferencesAsync();
 
   final SharedPreferencesAsync _preferences;
 
@@ -16,13 +16,17 @@ class DeviceSettingsRepository {
   static const _portKey = 'uno_q_port';
 
   Future<DeviceSettings> load() async {
-    final deviceId = await _preferences.getString(_deviceIdKey) ?? AppConstants.defaultDeviceId;
+    final deviceId =
+        await _preferences.getString(_deviceIdKey) ??
+        AppConstants.defaultDeviceId;
     final host = await _preferences.getString(_hostKey) ?? '';
     final port = int.tryParse(await _preferences.getString(_portKey) ?? '');
 
     return DeviceSettings(
       deviceId: deviceId,
-      endpoint: (host.isEmpty || port == null) ? null : EndpointConfig(host: host, port: port),
+      endpoint: (host.isEmpty || port == null)
+          ? null
+          : EndpointConfig(host: host, port: port),
     );
   }
 

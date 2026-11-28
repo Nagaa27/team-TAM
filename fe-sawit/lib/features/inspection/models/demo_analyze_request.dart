@@ -48,11 +48,15 @@ class DemoAnalyzeRequest {
   }
 
   static String? validateDeviceId(String? value) {
-    return (value == null || value.trim().isEmpty) ? 'Device ID wajib diisi.' : null;
+    return (value == null || value.trim().isEmpty)
+        ? 'Device ID wajib diisi.'
+        : null;
   }
 
   static String? validateBlockId(String? value) {
-    return (value == null || value.trim().isEmpty) ? 'Block ID wajib diisi.' : null;
+    return (value == null || value.trim().isEmpty)
+        ? 'Block ID wajib diisi.'
+        : null;
   }
 
   static String? validateTreeNumber(String? value) {

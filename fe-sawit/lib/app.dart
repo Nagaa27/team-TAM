@@ -20,14 +20,15 @@ class SmartPalmOilApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MultiBlocProvider(
       providers: [
-        BlocProvider(create: (_) => DeviceCubit(DeviceSettingsRepository())..load()),
+        BlocProvider(
+          create: (_) => DeviceCubit(DeviceSettingsRepository())..load(),
+        ),
         BlocProvider(
           create: (_) => InspectionCubit(
             inspectionRepository,
             // One Dio client per endpoint so changing the host needs no rebuild.
-            (endpoint) => DemoAnalysisApi(
-              ApiClient.create(baseUrl: endpoint.baseUrl),
-            ),
+            (endpoint) =>
+                DemoAnalysisApi(ApiClient.create(baseUrl: endpoint.baseUrl)),
           ),
         ),
       ],

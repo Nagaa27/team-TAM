@@ -42,7 +42,10 @@ class HistoryDetailPage extends StatelessWidget {
                     Expanded(
                       child: Text(
                         record.diagnosis ?? 'Sensor Perlu Diperiksa',
-                        style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
+                        style: const TextStyle(
+                          fontSize: 17,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ),
                     StatusBadge(
@@ -54,9 +57,15 @@ class HistoryDetailPage extends StatelessWidget {
                 const SizedBox(height: AppSpacing.sm),
                 _Row(label: 'Status', value: record.resultStatus),
                 if (record.confidence != null)
-                  _Row(label: 'Confidence', value: '${(record.confidence! * 100).round()}%'),
+                  _Row(
+                    label: 'Confidence',
+                    value: '${(record.confidence! * 100).round()}%',
+                  ),
                 if (record.severityLevel != null)
-                  _Row(label: 'Severity', value: 'Level ${record.severityLevel}'),
+                  _Row(
+                    label: 'Severity',
+                    value: 'Level ${record.severityLevel}',
+                  ),
                 _Row(label: 'Skenario', value: record.scenario),
                 _Row(label: 'Device ID', value: record.deviceId),
                 _Row(label: 'Block ID', value: record.blockId),
@@ -64,9 +73,14 @@ class HistoryDetailPage extends StatelessWidget {
                 _Row(label: 'Processed by', value: record.processedBy),
                 _Row(
                   label: 'Latency',
-                  value: record.latencyMs == null ? 'Tidak tersedia' : '${record.latencyMs} ms',
+                  value: record.latencyMs == null
+                      ? 'Tidak tersedia'
+                      : '${record.latencyMs} ms',
                 ),
-                _Row(label: 'Waktu', value: formatTimestamp(record.inspectionTimestamp)),
+                _Row(
+                  label: 'Waktu',
+                  value: formatTimestamp(record.inspectionTimestamp),
+                ),
                 _Row(label: 'Request ID', value: record.requestId),
               ],
             ),
@@ -76,7 +90,10 @@ class HistoryDetailPage extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('Respons tersimpan', style: TextStyle(fontWeight: FontWeight.w600)),
+                const Text(
+                  'Respons tersimpan',
+                  style: TextStyle(fontWeight: FontWeight.w600),
+                ),
                 const SizedBox(height: AppSpacing.sm),
                 SelectableText(
                   _prettyJson(record.responseJson),
@@ -119,7 +136,10 @@ class _Row extends StatelessWidget {
         children: [
           SizedBox(
             width: 110,
-            child: Text(label, style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+            child: Text(
+              label,
+              style: const TextStyle(fontSize: 12, color: AppColors.muted),
+            ),
           ),
           Expanded(child: Text(value, style: const TextStyle(fontSize: 12))),
         ],

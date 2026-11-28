@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_colors.dart';
@@ -108,7 +109,9 @@ class _PreviewPayloadViewState extends State<PreviewPayloadView> {
               width: double.infinity,
               child: TextButton(
                 onPressed: widget.isBusy ? null : widget.onLocalFallback,
-                child: const Text('Lanjutkan dengan simulasi lokal (DEMO / SIMULATION)'),
+                child: const Text(
+                  'Lanjutkan dengan simulasi lokal (DEMO / SIMULATION)',
+                ),
               ),
             ),
           ],
@@ -128,7 +131,9 @@ class _InspectionInfo extends StatelessWidget {
     return AppCard(
       child: Row(
         children: [
-          Expanded(child: _InfoField(label: 'Block ID', value: request.blockId)),
+          Expanded(
+            child: _InfoField(label: 'Block ID', value: request.blockId),
+          ),
           Container(width: 1, height: 34, color: AppColors.border),
           const SizedBox(width: AppSpacing.md),
           Expanded(
@@ -283,7 +288,6 @@ class _TelemetryCard extends StatelessWidget {
   }
 }
 
-
 class _JsonAccordion extends StatelessWidget {
   const _JsonAccordion({
     required this.payloadJson,
@@ -302,7 +306,11 @@ class _JsonAccordion extends StatelessWidget {
     padding: const EdgeInsets.symmetric(horizontal: 8),
     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
     foregroundColor: AppColors.primary,
-    textStyle: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800, letterSpacing: 0.4),
+    textStyle: const TextStyle(
+      fontSize: 11,
+      fontWeight: FontWeight.w800,
+      letterSpacing: 0.4,
+    ),
   );
 
   @override
@@ -324,7 +332,11 @@ class _JsonAccordion extends StatelessWidget {
                     color: AppColors.accent.withValues(alpha: 0.22),
                     borderRadius: BorderRadius.circular(AppRadii.control),
                   ),
-                  child: const Icon(Icons.code, size: 18, color: AppColors.primary),
+                  child: const Icon(
+                    Icons.code,
+                    size: 18,
+                    color: AppColors.primary,
+                  ),
                 ),
                 const SizedBox(width: AppSpacing.sm),
                 const Expanded(
@@ -335,7 +347,10 @@ class _JsonAccordion extends StatelessWidget {
                         'Lihat JSON Payload',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                       SizedBox(height: 2),
                       Text(
@@ -347,7 +362,11 @@ class _JsonAccordion extends StatelessWidget {
                     ],
                   ),
                 ),
-                TextButton(onPressed: onCopy, style: _actionStyle, child: const Text('SALIN')),
+                TextButton(
+                  onPressed: onCopy,
+                  style: _actionStyle,
+                  child: const Text('SALIN'),
+                ),
                 TextButton(
                   onPressed: onToggle,
                   style: _actionStyle,
@@ -374,7 +393,11 @@ class _JsonAccordion extends StatelessWidget {
                 ),
                 child: SelectableText(
                   payloadJson,
-                  style: const TextStyle(fontFamily: 'monospace', fontSize: 11.5, height: 1.45),
+                  style: const TextStyle(
+                    fontFamily: 'monospace',
+                    fontSize: 11.5,
+                    height: 1.45,
+                  ),
                 ),
               ),
             ),
@@ -399,7 +422,10 @@ class _ErrorCard extends StatelessWidget {
             children: [
               Icon(Icons.error_outline, size: 18, color: AppColors.risk),
               SizedBox(width: AppSpacing.sm),
-              Text('Pengiriman gagal', style: TextStyle(fontWeight: FontWeight.w700)),
+              Text(
+                'Pengiriman gagal',
+                style: TextStyle(fontWeight: FontWeight.w700),
+              ),
             ],
           ),
           const SizedBox(height: AppSpacing.xs),
@@ -414,4 +440,3 @@ class _ErrorCard extends StatelessWidget {
     );
   }
 }
-

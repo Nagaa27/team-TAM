@@ -74,8 +74,8 @@ class _DashboardPageState extends State<DashboardPage> {
                     final text = snapshot.hasData
                         ? '${snapshot.data}'
                         : snapshot.hasError
-                            ? 'n/a'
-                            : '…';
+                        ? 'n/a'
+                        : '…';
                     return Text(
                       text,
                       style: const TextStyle(
@@ -99,7 +99,10 @@ class _DashboardPageState extends State<DashboardPage> {
                   style: TextStyle(fontSize: 13, color: AppColors.muted),
                 ),
                 const SizedBox(height: AppSpacing.md),
-                AppButton(label: 'Mulai inspeksi demo', onPressed: widget.onStartInspection),
+                AppButton(
+                  label: 'Mulai inspeksi demo',
+                  onPressed: widget.onStartInspection,
+                ),
               ],
             ),
           ),

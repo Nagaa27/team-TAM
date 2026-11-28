@@ -68,7 +68,10 @@ class _HistoryPageState extends State<HistoryPage> {
             itemBuilder: (context, index) {
               final record = records[index];
               return AppCard(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 12,
+                ),
                 onTap: () => Navigator.of(context).push(
                   MaterialPageRoute<void>(
                     builder: (_) => HistoryDetailPage(record: record),
@@ -87,7 +90,10 @@ class _HistoryPageState extends State<HistoryPage> {
                           const SizedBox(height: AppSpacing.xs),
                           Text(
                             '${record.scenario} • ${record.processingSource.dbValue}',
-                            style: const TextStyle(fontSize: 12, color: AppColors.muted),
+                            style: const TextStyle(
+                              fontSize: 12,
+                              color: AppColors.muted,
+                            ),
                           ),
                         ],
                       ),

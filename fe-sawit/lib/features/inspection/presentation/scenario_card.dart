@@ -55,18 +55,23 @@ class ScenarioCard extends StatelessWidget {
   }
 
   static IconData _iconFor(AnalysisScenario scenario) => switch (scenario) {
-        AnalysisScenario.healthy => Icons.eco_outlined,
-        AnalysisScenario.ganodermaRisk => Icons.warning_amber_outlined,
-        AnalysisScenario.leafSpot => Icons.local_florist_outlined,
-        AnalysisScenario.nutrientDeficiency => Icons.grass_outlined,
-        AnalysisScenario.sensorFault => Icons.sensors_off_outlined,
-      };
+    AnalysisScenario.healthy => Icons.eco_outlined,
+    AnalysisScenario.ganodermaRisk => Icons.warning_amber_outlined,
+    AnalysisScenario.leafSpot => Icons.local_florist_outlined,
+    AnalysisScenario.nutrientDeficiency => Icons.grass_outlined,
+    AnalysisScenario.sensorFault => Icons.sensors_off_outlined,
+  };
 
-  static String _descriptionFor(AnalysisScenario scenario) => switch (scenario) {
-        AnalysisScenario.healthy => 'Tidak ada indikasi risiko pada fixture simulasi.',
-        AnalysisScenario.ganodermaRisk => 'Risiko Ganoderma pada fixture simulasi.',
-        AnalysisScenario.leafSpot => 'Risiko bercak daun pada fixture simulasi.',
-        AnalysisScenario.nutrientDeficiency => 'Defisiensi hara pada fixture simulasi.',
-        AnalysisScenario.sensorFault => 'Sensor perlu diperiksa. Bukan diagnosis penyakit.',
-      };
+  static String _descriptionFor(
+    AnalysisScenario scenario,
+  ) => switch (scenario) {
+    AnalysisScenario.healthy =>
+      'Tidak ada indikasi risiko pada fixture simulasi.',
+    AnalysisScenario.ganodermaRisk => 'Risiko Ganoderma pada fixture simulasi.',
+    AnalysisScenario.leafSpot => 'Risiko bercak daun pada fixture simulasi.',
+    AnalysisScenario.nutrientDeficiency =>
+      'Defisiensi hara pada fixture simulasi.',
+    AnalysisScenario.sensorFault =>
+      'Sensor perlu diperiksa. Bukan diagnosis penyakit.',
+  };
 }

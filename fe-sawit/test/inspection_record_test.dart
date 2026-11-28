@@ -54,9 +54,14 @@ void main() {
   test('keeps unoQ and local simulation sources distinct', () {
     expect(_record().processingSource.dbValue, 'UNO_Q');
     expect(
-      _record(processingSource: ProcessingSource.localSimulation).processingSource.dbValue,
+      _record(processingSource: ProcessingSource.localSimulation)
+          .processingSource
+          .dbValue,
       'LOCAL_SIMULATION',
     );
-    expect(ProcessingSource.fromDb('LOCAL_SIMULATION'), ProcessingSource.localSimulation);
+    expect(
+      ProcessingSource.fromDb('LOCAL_SIMULATION'),
+      ProcessingSource.localSimulation,
+    );
   });
 }

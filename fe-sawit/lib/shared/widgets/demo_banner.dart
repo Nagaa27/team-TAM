@@ -23,7 +23,11 @@ class DemoBanner extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(Icons.science_outlined, size: 20, color: AppColors.primary),
+          const Icon(
+            Icons.science_outlined,
+            size: 20,
+            color: AppColors.primary,
+          ),
           const SizedBox(width: AppSpacing.sm + 4),
           Expanded(
             child: Column(

@@ -14,7 +14,9 @@ void main() {
       expect(parameter('voc_ppm').displayValue(healthy), '120.5');
       expect(parameter('ambient_humidity_rh').displayValue(healthy), '79');
 
-      final ganoderma = ScenarioFixture.telemetryFor(AnalysisScenario.ganodermaRisk);
+      final ganoderma = ScenarioFixture.telemetryFor(
+        AnalysisScenario.ganodermaRisk,
+      );
       expect(parameter('voc_ppm').displayValue(ganoderma), '745.2');
       expect(parameter('stem_impedance_kohm').displayValue(ganoderma), '12.4');
     });

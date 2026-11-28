@@ -13,19 +13,26 @@ import 'inspection_state.dart';
 /// Drives one inspection at a time. Never invents a result: a local fallback
 /// only runs when the caller explicitly asks for it.
 class InspectionCubit extends Cubit<InspectionState> {
-  InspectionCubit(this._repository, this._apiFactory) : super(const InspectionState());
+  InspectionCubit(this._repository, this._apiFactory)
+    : super(const InspectionState());
 
   final InspectionRepository _repository;
   final DemoAnalysisApi Function(EndpointConfig endpoint) _apiFactory;
 
-  Future<void> submit(DemoAnalyzeRequest request, {required EndpointConfig? endpoint}) async {
+  Future<void> submit(
+    DemoAnalyzeRequest request, {
+    required EndpointConfig? endpoint,
+  }) async {
     if (state.isBusy) {
       return; // double-tap guard
     }
 
     emit(InspectionState(phase: InspectionPhase.validating, request: request));
     if (endpoint == null || !endpoint.isConfigured) {
-      _fail(request, 'Endpoint UNO Q belum dikonfigurasi. Atur IP dan port di Pengaturan Perangkat.');
+      _fail(
+        request,
+        'Endpoint UNO Q belum dikonfigurasi. Atur IP dan port di Pengaturan Perangkat.',
+      );
       return;
     }
 

@@ -54,7 +54,9 @@ class DemoAnalysisResult {
       throw const FormatException('Respons bukan mode DEMO.');
     }
     if (json['request_id'] != expectedRequestId) {
-      throw const FormatException('request_id respons tidak cocok dengan permintaan.');
+      throw const FormatException(
+        'request_id respons tidak cocok dengan permintaan.',
+      );
     }
 
     final diagnosis = json['diagnosis'];
@@ -67,7 +69,8 @@ class DemoAnalysisResult {
       processedBy: json['processed_by'] as String? ?? 'UNKNOWN',
       latencyMs: json['latency_ms'] as int?,
       primaryCondition:
-          diagnosisMap?['primary_condition'] as String? ?? diagnosisMap?['primary_disease'] as String?,
+          diagnosisMap?['primary_condition'] as String? ??
+          diagnosisMap?['primary_disease'] as String?,
       confidence: (diagnosisMap?['confidence'] as num?)?.toDouble(),
       severityLevel: diagnosisMap?['severity_level'] as int?,
       severityLabel: diagnosisMap?['severity_label'] as String?,

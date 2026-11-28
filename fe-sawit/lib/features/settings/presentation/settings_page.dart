@@ -36,7 +36,8 @@ class _SettingsPageState extends State<SettingsPage> {
     }
     _controllersReady = true;
     final settings = context.read<DeviceCubit>().state.settings;
-    _deviceIdController.text = settings?.deviceId ?? AppConstants.defaultDeviceId;
+    _deviceIdController.text =
+        settings?.deviceId ?? AppConstants.defaultDeviceId;
     _hostController.text = settings?.endpoint?.host ?? '';
     _portController.text = settings?.endpoint?.port.toString() ?? '';
   }
@@ -101,7 +102,8 @@ class _SettingsPageState extends State<SettingsPage> {
                     controller: _deviceIdController,
                     decoration: const InputDecoration(labelText: 'Device ID'),
                     textInputAction: TextInputAction.next,
-                    validator: (value) => (value == null || value.trim().isEmpty)
+                    validator: (value) =>
+                        (value == null || value.trim().isEmpty)
                         ? 'Device ID wajib diisi.'
                         : null,
                   ),
@@ -114,14 +116,16 @@ class _SettingsPageState extends State<SettingsPage> {
                     ),
                     keyboardType: TextInputType.url,
                     textInputAction: TextInputAction.next,
-                    validator: (value) => EndpointConfig.validateHost(value ?? ''),
+                    validator: (value) =>
+                        EndpointConfig.validateHost(value ?? ''),
                   ),
                   const SizedBox(height: AppSpacing.md),
                   TextFormField(
                     controller: _portController,
                     decoration: const InputDecoration(labelText: 'Port'),
                     keyboardType: TextInputType.number,
-                    validator: (value) => EndpointConfig.validatePort(value ?? ''),
+                    validator: (value) =>
+                        EndpointConfig.validatePort(value ?? ''),
                   ),
                   const SizedBox(height: AppSpacing.lg),
                   AppButton(label: 'Simpan pengaturan', onPressed: _save),
@@ -137,12 +141,18 @@ class _SettingsPageState extends State<SettingsPage> {
                     children: [
                       const Text(
                         'Status endpoint',
-                        style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                       const SizedBox(height: AppSpacing.xs),
                       Text(
                         state.endpointLabel,
-                        style: const TextStyle(fontSize: 13, color: AppColors.muted),
+                        style: const TextStyle(
+                          fontSize: 13,
+                          color: AppColors.muted,
+                        ),
                       ),
                       const SizedBox(height: AppSpacing.sm),
                       const Text(
@@ -162,4 +172,3 @@ class _SettingsPageState extends State<SettingsPage> {
     );
   }
 }
-

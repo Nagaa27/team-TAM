@@ -17,11 +17,11 @@ class StatusBadge extends StatelessWidget {
   final StatusTone tone;
 
   Color get _color => switch (tone) {
-        StatusTone.healthy => AppColors.healthy,
-        StatusTone.warning => AppColors.warning,
-        StatusTone.risk => AppColors.risk,
-        StatusTone.unknown => AppColors.unknown,
-      };
+    StatusTone.healthy => AppColors.healthy,
+    StatusTone.warning => AppColors.warning,
+    StatusTone.risk => AppColors.risk,
+    StatusTone.unknown => AppColors.unknown,
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -34,7 +34,11 @@ class StatusBadge extends StatelessWidget {
       ),
       child: Text(
         label,
-        style: TextStyle(color: _color, fontSize: 12, fontWeight: FontWeight.w700),
+        style: TextStyle(
+          color: _color,
+          fontSize: 12,
+          fontWeight: FontWeight.w700,
+        ),
       ),
     );
   }

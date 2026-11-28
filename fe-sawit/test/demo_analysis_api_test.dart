@@ -33,33 +33,37 @@ DemoAnalysisApi buildApi(ResponseBody Function(RequestOptions) handler) {
 }
 
 DemoAnalyzeRequest buildRequest() => DemoAnalyzeRequest.create(
-      deviceId: 'UNOQ-DEMO-001',
-      blockId: 'BLK-A01',
-      treeNumber: 42,
-      scenario: AnalysisScenario.ganodermaRisk,
-    );
+  deviceId: 'UNOQ-DEMO-001',
+  blockId: 'BLK-A01',
+  treeNumber: 42,
+  scenario: AnalysisScenario.ganodermaRisk,
+);
 
 ResponseBody ok(Map<String, dynamic> body, [int statusCode = 200]) =>
-    ResponseBody.fromString(jsonEncode(body), statusCode, headers: {
-      Headers.contentTypeHeader: [Headers.jsonContentType],
-    });
+    ResponseBody.fromString(
+      jsonEncode(body),
+      statusCode,
+      headers: {
+        Headers.contentTypeHeader: [Headers.jsonContentType],
+      },
+    );
 
 Map<String, dynamic> successBody(DemoAnalyzeRequest request) => {
-      'status': 'success',
-      'mode': 'DEMO',
-      'request_id': request.requestId,
-      'processed_by': 'UNO-Q-LOCAL-BRIDGE',
-      'latency_ms': 25,
-      'diagnosis': {
-        'primary_condition': 'GANODERMA_RISK',
-        'confidence': 0.91,
-        'severity_level': 2,
-        'severity_label': 'HIGH_RISK_SIMULATION',
-      },
-      'evidence': <String>[],
-      'recommended_action': 'review',
-      'disclaimer': 'SIMULATION ONLY.',
-    };
+  'status': 'success',
+  'mode': 'DEMO',
+  'request_id': request.requestId,
+  'processed_by': 'UNO-Q-LOCAL-BRIDGE',
+  'latency_ms': 25,
+  'diagnosis': {
+    'primary_condition': 'GANODERMA_RISK',
+    'confidence': 0.91,
+    'severity_level': 2,
+    'severity_label': 'HIGH_RISK_SIMULATION',
+  },
+  'evidence': <String>[],
+  'recommended_action': 'review',
+  'disclaimer': 'SIMULATION ONLY.',
+};
 
 void main() {
   test('posts to /api/demo/analyze and parses a valid response', () async {
@@ -122,10 +126,7 @@ void main() {
 
     final api = buildApi((options) => ok(body));
 
-    await expectLater(
-      api.analyze(request.toJson()),
-      throwsFormatException,
-    );
+    await expectLater(api.analyze(request.toJson()), throwsFormatException);
   });
 
   test('rejects a response for another request id', () async {
@@ -134,9 +135,6 @@ void main() {
 
     final api = buildApi((options) => ok(body));
 
-    await expectLater(
-      api.analyze(request.toJson()),
-      throwsFormatException,
-    );
+    await expectLater(api.analyze(request.toJson()), throwsFormatException);
   });
 }
