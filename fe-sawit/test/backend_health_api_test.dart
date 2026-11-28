@@ -63,10 +63,7 @@ void main() {
   test('reports uno Q unavailable without throwing', () async {
     final api = BackendHealthApi(
       buildDio(
-        (options) => okBody({
-          'status': 'ok',
-          'uno_q_status': 'unavailable',
-        }),
+        (options) => okBody({'status': 'ok', 'uno_q_status': 'unavailable'}),
       ),
     );
 

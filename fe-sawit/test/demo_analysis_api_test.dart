@@ -69,25 +69,28 @@ Map<String, dynamic> successBody(DemoAnalyzeRequest request) => {
 };
 
 void main() {
-  test('posts to /api/inspections/analyze and parses a valid response', () async {
-    final request = buildRequest();
-    RequestOptions? captured;
+  test(
+    'posts to /api/inspections/analyze and parses a valid response',
+    () async {
+      final request = buildRequest();
+      RequestOptions? captured;
 
-    final api = buildApi((options) {
-      captured = options;
-      return ok(successBody(request));
-    });
+      final api = buildApi((options) {
+        captured = options;
+        return ok(successBody(request));
+      });
 
-    final result = await api.analyze(request.toJson());
+      final result = await api.analyze(request.toJson());
 
-    expect(captured!.method, 'POST');
-    expect(captured!.uri.path, '/api/inspections/analyze');
-    expect((captured!.data as Map)['simulation'], isTrue);
-    expect(result.primaryCondition, 'GANODERMA_RISK');
-    expect(result.priority, 'HIGH');
-    expect(result.processedBy, 'BACKEND-BRIDGE -> UNO-Q-GEMINI');
-    expect(result.latencyMs, 25);
-  });
+      expect(captured!.method, 'POST');
+      expect(captured!.uri.path, '/api/inspections/analyze');
+      expect((captured!.data as Map)['simulation'], isTrue);
+      expect(result.primaryCondition, 'GANODERMA_RISK');
+      expect(result.priority, 'HIGH');
+      expect(result.processedBy, 'BACKEND-BRIDGE -> UNO-Q-GEMINI');
+      expect(result.latencyMs, 25);
+    },
+  );
 
   test('maps HTTP 400 to a readable ApiException', () async {
     final request = buildRequest();

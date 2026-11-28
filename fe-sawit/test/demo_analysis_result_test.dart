@@ -48,7 +48,11 @@ void main() {
           'scenario': 'GANODERMA_RISK',
           'summary': 'Simulasi risiko.',
         },
-        'sensor_telemetry': {'soil_ph': 5.1, 'voc_ppm': 745.2, 'ndvi_raw': 0.48},
+        'sensor_telemetry': {
+          'soil_ph': 5.1,
+          'voc_ppm': 745.2,
+          'ndvi_raw': 0.48,
+        },
         'recommendation': {
           'priority': 'HIGH',
           'summary': 'Simulasi risiko.',
@@ -90,7 +94,8 @@ void main() {
       );
     });
 
-    test('keeps sensor fault free of diagnosis fields', () {      final result = DemoAnalysisResult.fromResponse({
+    test('keeps sensor fault free of diagnosis fields', () {
+      final result = DemoAnalysisResult.fromResponse({
         'status': 'hardware_fault',
         'mode': 'DEMO',
         'request_id': 'demo-request-2',
