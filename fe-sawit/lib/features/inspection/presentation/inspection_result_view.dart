@@ -65,6 +65,8 @@ class InspectionResultView extends StatelessWidget {
                   label: 'Confidence',
                   value: '${(result.confidence! * 100).round()}%',
                 ),
+              if (result.priority != null)
+                _MetricRow(label: 'Prioritas', value: result.priority!),
               if (result.severityLevel != null)
                 _MetricRow(
                   label: 'Severity',
@@ -72,26 +74,30 @@ class InspectionResultView extends StatelessWidget {
                       'Level ${result.severityLevel}'
                       '${result.severityLabel == null ? '' : ' (${result.severityLabel})'}',
                 ),
-              if (result.confidence == null && result.severityLevel == null)
+              if (result.primaryCondition == null &&
+                  result.confidence == null &&
+                  result.severityLevel == null)
                 const Text(
                   'Kondisi ini tidak memiliki diagnosis penyakit, confidence, atau severity numerik.',
                   style: TextStyle(fontSize: 13, color: AppColors.muted),
                 ),
               const Divider(height: AppSpacing.lg),
-              const Text(
-                'Evidence simulasi',
-                style: TextStyle(fontWeight: FontWeight.w600),
-              ),
-              const SizedBox(height: AppSpacing.xs),
-              for (final item in result.evidence)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: AppSpacing.xs),
-                  child: Text(
-                    '• ${_evidenceText(item)}',
-                    style: const TextStyle(fontSize: 13),
-                  ),
+              if (result.evidence.isNotEmpty) ...[
+                const Text(
+                  'Evidence simulasi',
+                  style: TextStyle(fontWeight: FontWeight.w600),
                 ),
-              const SizedBox(height: AppSpacing.sm),
+                const SizedBox(height: AppSpacing.xs),
+                for (final item in result.evidence)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+                    child: Text(
+                      '• ${_evidenceText(item)}',
+                      style: const TextStyle(fontSize: 13),
+                    ),
+                  ),
+                const SizedBox(height: AppSpacing.sm),
+              ],
               const Text(
                 'Rekomendasi simulasi',
                 style: TextStyle(fontWeight: FontWeight.w600),

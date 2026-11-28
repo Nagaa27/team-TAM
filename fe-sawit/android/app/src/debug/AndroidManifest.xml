@@ -4,4 +4,8 @@
          to allow setting breakpoints, to provide hot reload, etc.
     -->
     <uses-permission android:name="android.permission.INTERNET"/>
+
+    <!-- Demo backend runs on plain HTTP over LAN/USB (backend-system :3000).
+         Enabled for debug builds only; release keeps the platform default. -->
+    <application android:usesCleartextTraffic="true" />
 </manifest>

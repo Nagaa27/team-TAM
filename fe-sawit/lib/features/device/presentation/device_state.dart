@@ -3,16 +3,20 @@ import '../models/device_settings.dart';
 
 /// State of the demo connection.
 ///
-/// `connected` is never set here: no health-check endpoint has been agreed with
-/// the UNO Q developer, so nothing can prove the device is reachable yet.
+/// `connected` only comes from a successful health check against the documented
+/// backend endpoint, never from Wi-Fi presence alone.
 class DeviceState {
   const DeviceState({
     this.settings,
     this.status = DeviceConnectionStatus.notConfigured,
+    this.note,
   });
 
   final DeviceSettings? settings;
   final DeviceConnectionStatus status;
+
+  /// Short, human readable result of the last health check.
+  final String? note;
 
   String get endpointLabel => settings?.endpointLabel ?? 'Belum dikonfigurasi';
 

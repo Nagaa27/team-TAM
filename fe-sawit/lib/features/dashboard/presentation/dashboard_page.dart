@@ -52,6 +52,7 @@ class _DashboardPageState extends State<DashboardPage> {
                 status: state.status,
                 endpointLabel: state.endpointLabel,
                 deviceId: state.deviceId,
+                note: state.note,
                 onConfigure: widget.onOpenSettings,
               );
             },

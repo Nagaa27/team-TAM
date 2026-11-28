@@ -8,12 +8,14 @@ import '../../../core/theme/app_theme.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_card.dart';
 import '../../../shared/widgets/demo_banner.dart';
+import '../../../shared/widgets/status_badge.dart';
+import '../../device/models/device_connection_status.dart';
 import '../../device/models/device_settings.dart';
 import '../../device/presentation/device_cubit.dart';
 import '../../device/presentation/device_state.dart';
 
-/// Device identity and bridge address. No health-check call is made: the
-/// endpoint contract is still pending with the UNO Q developer.
+/// Device identity and backend endpoint. `Tes koneksi` calls the documented
+/// `GET /api/health`; Wi-Fi presence alone never counts as connected.
 class SettingsPage extends StatefulWidget {
   const SettingsPage({super.key});
 
@@ -72,6 +74,10 @@ class _SettingsPageState extends State<SettingsPage> {
     );
   }
 
+  Future<void> _testConnection() async {
+    await context.read<DeviceCubit>().testConnection();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -93,8 +99,8 @@ class _SettingsPageState extends State<SettingsPage> {
                   ),
                   const SizedBox(height: AppSpacing.xs),
                   const Text(
-                    'Alamat dan port belum disepakati dengan developer UNO Q; '
-                    'isikan sesuai bridge yang dipakai saat presentasi.',
+                    'Alamat backend demo (backend-system). Emulator Android: 10.0.2.2, '
+                    'HP fisik: IP laptop pada Wi-Fi yang sama, port default backend 3000.',
                     style: TextStyle(fontSize: 12, color: AppColors.muted),
                   ),
                   const SizedBox(height: AppSpacing.md),
@@ -111,8 +117,8 @@ class _SettingsPageState extends State<SettingsPage> {
                   TextFormField(
                     controller: _hostController,
                     decoration: const InputDecoration(
-                      labelText: 'IP address / host UNO Q',
-                      hintText: 'contoh: 192.168.4.1',
+                      labelText: 'Host backend',
+                      hintText: 'contoh: 10.0.2.2',
                     ),
                     keyboardType: TextInputType.url,
                     textInputAction: TextInputAction.next,
@@ -122,7 +128,10 @@ class _SettingsPageState extends State<SettingsPage> {
                   const SizedBox(height: AppSpacing.md),
                   TextFormField(
                     controller: _portController,
-                    decoration: const InputDecoration(labelText: 'Port'),
+                    decoration: const InputDecoration(
+                      labelText: 'Port',
+                      hintText: 'contoh: 3000',
+                    ),
                     keyboardType: TextInputType.number,
                     validator: (value) =>
                         EndpointConfig.validatePort(value ?? ''),
@@ -140,7 +149,7 @@ class _SettingsPageState extends State<SettingsPage> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       const Text(
-                        'Status endpoint',
+                        'Status koneksi backend',
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
@@ -154,11 +163,51 @@ class _SettingsPageState extends State<SettingsPage> {
                           color: AppColors.muted,
                         ),
                       ),
+                      const SizedBox(height: AppSpacing.xs),
+                      Row(
+                        children: [
+                          StatusBadge(
+                            label: state.status.label,
+                            tone: switch (state.status) {
+                              DeviceConnectionStatus.connected =>
+                                StatusTone.healthy,
+                              DeviceConnectionStatus.connecting =>
+                                StatusTone.warning,
+                              DeviceConnectionStatus.connectionError =>
+                                StatusTone.risk,
+                              DeviceConnectionStatus.disconnected =>
+                                StatusTone.warning,
+                              DeviceConnectionStatus.notConfigured =>
+                                StatusTone.unknown,
+                            },
+                          ),
+                        ],
+                      ),
+                      if (state.note != null) ...[
+                        const SizedBox(height: AppSpacing.xs),
+                        Text(
+                          state.note!,
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: AppColors.muted,
+                          ),
+                        ),
+                      ],
                       const SizedBox(height: AppSpacing.sm),
+                      SizedBox(
+                        width: double.infinity,
+                        child: OutlinedButton(
+                          onPressed:
+                              state.status == DeviceConnectionStatus.connecting
+                              ? null
+                              : _testConnection,
+                          child: const Text('Tes koneksi'),
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.xs),
                       const Text(
-                        'Pengujian koneksi belum tersedia: endpoint health-check menunggu '
-                        'kesepakatan dengan developer UNO Q. Tersambung ke Wi-Fi tidak '
-                        'berarti perangkat terhubung.',
+                        'Tes memanggil GET /api/health pada backend demo. Tersambung ke '
+                        'Wi-Fi tidak berarti backend atau UNO Q terhubung.',
                         style: TextStyle(fontSize: 12, color: AppColors.muted),
                       ),
                     ],

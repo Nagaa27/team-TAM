@@ -5,6 +5,7 @@ import 'app_shell.dart';
 import 'core/constants/app_constants.dart';
 import 'core/network/api_client.dart';
 import 'core/theme/app_theme.dart';
+import 'features/device/data/backend_health_api.dart';
 import 'features/device/data/device_settings_repository.dart';
 import 'features/device/presentation/device_cubit.dart';
 import 'features/inspection/data/demo_analysis_api.dart';
@@ -21,7 +22,11 @@ class SmartPalmOilApp extends StatelessWidget {
     return MultiBlocProvider(
       providers: [
         BlocProvider(
-          create: (_) => DeviceCubit(DeviceSettingsRepository())..load(),
+          create: (_) => DeviceCubit(
+            DeviceSettingsRepository(),
+            (endpoint) =>
+                BackendHealthApi(ApiClient.create(baseUrl: endpoint.baseUrl)),
+          )..load(),
         ),
         BlocProvider(
           create: (_) => InspectionCubit(

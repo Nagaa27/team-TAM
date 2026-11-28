@@ -4,12 +4,16 @@ import '../../../core/constants/analysis_scenario.dart';
 import 'inspection_record.dart';
 import 'processing_source.dart';
 
-/// Validated body of `POST /api/demo/analyze`.
+/// Validated body of the inspection analyze endpoint.
 ///
-/// The contract is not final yet, so the parser accepts both field names PRD
-/// and bridge use today (`primary_condition` / `primary_disease`). Anything
-/// else that is missing or contradicts the demo mode is rejected, never
-/// guessed.
+/// Two documented shapes are accepted:
+/// - `backend-system` (`POST /api/inspections/analyze`): `diagnosis.scenario`,
+///   `recommendation`, `bridge_latency_ms`.
+/// - earlier PRD demo shape: `diagnosis.primary_condition`, `evidence`,
+///   `recommended_action`, `latency_ms`.
+///
+/// A response that is not DEMO mode or belongs to another request is rejected,
+/// never guessed.
 class DemoAnalysisResult {
   const DemoAnalysisResult({
     required this.status,
@@ -21,6 +25,7 @@ class DemoAnalysisResult {
     required this.confidence,
     required this.severityLevel,
     required this.severityLabel,
+    required this.priority,
     required this.evidence,
     required this.recommendedAction,
     required this.disclaimer,
@@ -39,7 +44,10 @@ class DemoAnalysisResult {
   final int? severityLevel;
   final String? severityLabel;
 
-  /// Shapes differ between PRD (objects) and bridge (strings), so it is kept as
+  /// `LOW` / `MEDIUM` / `HIGH` / `HARDWARE_CHECK` when the backend sends it.
+  final String? priority;
+
+  /// Shapes differ between the backend (strings/objects), so it is kept as
   /// received until the UI decides how to render it.
   final List<dynamic> evidence;
   final dynamic recommendedAction;
@@ -61,21 +69,36 @@ class DemoAnalysisResult {
 
     final diagnosis = json['diagnosis'];
     final diagnosisMap = diagnosis is Map<String, dynamic> ? diagnosis : null;
+    final recommendation = json['recommendation'];
+    final recommendationMap = recommendation is Map<String, dynamic>
+        ? recommendation
+        : null;
+
+    final agronomicExplanation = recommendationMap?['agronomic_explanation'];
+    final evidence = json['evidence'] as List<dynamic>? ?? const [];
 
     return DemoAnalysisResult(
       status: json['status'] as String? ?? 'unknown',
       mode: json['mode'] as String,
       requestId: json['request_id'] as String,
       processedBy: json['processed_by'] as String? ?? 'UNKNOWN',
-      latencyMs: json['latency_ms'] as int?,
+      latencyMs:
+          json['latency_ms'] as int? ?? json['bridge_latency_ms'] as int?,
       primaryCondition:
           diagnosisMap?['primary_condition'] as String? ??
-          diagnosisMap?['primary_disease'] as String?,
+          diagnosisMap?['primary_disease'] as String? ??
+          diagnosisMap?['scenario'] as String?,
       confidence: (diagnosisMap?['confidence'] as num?)?.toDouble(),
       severityLevel: diagnosisMap?['severity_level'] as int?,
       severityLabel: diagnosisMap?['severity_label'] as String?,
-      evidence: json['evidence'] as List<dynamic>? ?? const [],
-      recommendedAction: json['recommended_action'],
+      priority: recommendationMap?['priority'] as String?,
+      evidence: evidence.isEmpty && agronomicExplanation is String
+          ? [agronomicExplanation]
+          : evidence,
+      recommendedAction:
+          json['recommended_action'] ??
+          recommendationMap?['actions'] ??
+          recommendationMap?['next_step'],
       disclaimer: json['disclaimer'] as String?,
       raw: json,
     );

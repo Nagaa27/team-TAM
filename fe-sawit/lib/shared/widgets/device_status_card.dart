@@ -13,12 +13,14 @@ class DeviceStatusCard extends StatelessWidget {
     required this.status,
     required this.endpointLabel,
     this.deviceId,
+    this.note,
     this.onConfigure,
   });
 
   final DeviceConnectionStatus status;
   final String endpointLabel;
   final String? deviceId;
+  final String? note;
   final VoidCallback? onConfigure;
 
   StatusTone get _tone => switch (status) {
@@ -56,6 +58,13 @@ class DeviceStatusCard extends StatelessWidget {
             Text(
               'Device ID: $deviceId',
               style: const TextStyle(fontSize: 13, color: AppColors.muted),
+            ),
+          ],
+          if (note != null) ...[
+            const SizedBox(height: AppSpacing.xs),
+            Text(
+              note!,
+              style: const TextStyle(fontSize: 12, color: AppColors.muted),
             ),
           ],
           if (onConfigure != null) ...[
