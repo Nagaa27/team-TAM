@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -10,12 +8,12 @@ import '../../../core/theme/app_theme.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_card.dart';
 import '../../../shared/widgets/demo_banner.dart';
-import '../../../shared/widgets/loading_indicator.dart';
 import '../../device/presentation/device_cubit.dart';
 import '../models/demo_analyze_request.dart';
 import 'inspection_cubit.dart';
 import 'inspection_result_view.dart';
 import 'inspection_state.dart';
+import 'preview_payload_view.dart';
 import 'scenario_card.dart';
 
 enum _Step { scenario, form, preview, result }
@@ -121,16 +119,18 @@ class _InspectionFlowPageState extends State<InspectionFlowPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Inspeksi Demo'),
-        leading: _step == _Step.scenario
-            ? null
-            : IconButton(
-                onPressed: _back,
-                icon: const Icon(Icons.arrow_back),
-                tooltip: 'Kembali',
-              ),
-      ),
+      appBar: _step == _Step.preview
+          ? null
+          : AppBar(
+              title: const Text('Inspeksi Demo'),
+              leading: _step == _Step.scenario
+                  ? null
+                  : IconButton(
+                      onPressed: _back,
+                      icon: const Icon(Icons.arrow_back),
+                      tooltip: 'Kembali',
+                    ),
+            ),
       body: BlocConsumer<InspectionCubit, InspectionState>(
         listener: (context, state) {
           if (state.phase == InspectionPhase.success ||
@@ -241,65 +241,13 @@ class _InspectionFlowPageState extends State<InspectionFlowPage> {
       return const SizedBox.shrink();
     }
 
-    final pretty = const JsonEncoder.withIndent('  ').convert(request.toJson());
-    final endpointLabel = context.watch<DeviceCubit>().state.endpointLabel;
-
-    return ListView(
-      padding: const EdgeInsets.all(AppSpacing.md),
-      children: [
-        const DemoBanner(
-          message: 'Periksa payload sebelum dikirim. Nilai telemetry adalah fixture simulasi.',
-        ),
-        const SizedBox(height: AppSpacing.md),
-        AppCard(
-          child: SelectableText(
-            pretty,
-            style: const TextStyle(fontFamily: 'monospace', fontSize: 12),
-          ),
-        ),
-        const SizedBox(height: AppSpacing.sm),
-        Text(
-          'Endpoint: $endpointLabel',
-          style: const TextStyle(fontSize: 12, color: AppColors.muted),
-        ),
-        const SizedBox(height: AppSpacing.md),
-        if (state.phase == InspectionPhase.failure) ...[
-          AppCard(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  'Pengiriman gagal',
-                  style: TextStyle(fontWeight: FontWeight.w700),
-                ),
-                const SizedBox(height: AppSpacing.xs),
-                Text(
-                  state.errorMessage ?? 'Terjadi kesalahan yang tidak dikenali.',
-                  style: const TextStyle(fontSize: 13),
-                ),
-                const SizedBox(height: AppSpacing.sm),
-                const Text(
-                  'Perangkat tidak mengembalikan hasil. Simulasi lokal hanya berjalan bila Anda memilihnya.',
-                  style: TextStyle(fontSize: 12, color: AppColors.muted),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: AppSpacing.md),
-          AppButton(label: 'Coba lagi (request ID sama)', onPressed: _send),
-          const SizedBox(height: AppSpacing.sm),
-          SizedBox(
-            width: double.infinity,
-            child: OutlinedButton(
-              onPressed: _runLocalSimulation,
-              child: const Text('Lanjutkan dengan simulasi lokal'),
-            ),
-          ),
-        ] else if (state.isBusy)
-          const LoadingIndicator(label: 'Mengirim payload ke UNO Q...')
-        else
-          AppButton(label: 'Kirim ke UNO Q', onPressed: _send),
-      ],
+    return PreviewPayloadView(
+      request: request,
+      errorMessage: state.phase == InspectionPhase.failure ? state.errorMessage : null,
+      isBusy: state.isBusy,
+      onSend: _send,
+      onEditData: () => _goTo(_Step.form),
+      onLocalFallback: _runLocalSimulation,
     );
   }
 }
