@@ -1,6 +1,6 @@
 const crypto = require('crypto');
 const { processImages } = require('../services/imageProcessor');
-const { checkHealth, fetchSensors, analyzeDemo } = require('../services/unoQClient');
+const { checkHealth, fetchSensors, analyzeGemini } = require('../services/unoQClient');
 const { buildFlutterResponse } = require('../services/recommendationService');
 
 const VALID_SCENARIOS = new Set([
@@ -85,12 +85,12 @@ async function analyzeInspection(req, res) {
     }
 
     const treeNumber = Number(rawTreeNumber);
-    if (!Number.isFinite(treeNumber)) {
+    if (!Number.isSafeInteger(treeNumber) || treeNumber < 1) {
         return res.status(400).json({
             status: 'error',
             mode: 'DEMO',
             error_code: 'INVALID_TREE_NUMBER',
-            message: 'tree_number must be a valid number'
+            message: 'tree_number must be a positive integer'
         });
     }
 
@@ -127,7 +127,7 @@ async function analyzeInspection(req, res) {
             image_summary: imageAnalysis
         };
 
-        const unoQResult = await analyzeDemo(unoQPayload);
+        const unoQResult = await analyzeGemini(unoQPayload);
         const flutterResponse = buildFlutterResponse({
             unoQResult,
             sensorTelemetry,
