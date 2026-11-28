@@ -6,7 +6,9 @@ import 'package:smart_palm_oil/shared/widgets/demo_banner.dart';
 import 'package:smart_palm_oil/shared/widgets/status_badge.dart';
 
 void main() {
-  testWidgets('demo banner and status badge render their text labels', (tester) async {
+  testWidgets('demo banner and status badge render their text labels', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       MaterialApp(
         theme: AppTheme.light(),
