@@ -26,6 +26,8 @@ Backend tim mengirim satu permintaan dan menerima hasil melalui respons HTTP yan
 
 ## Persiapan UNO Q
 
+**Catatan API key:** File `.env` di root workspace komputer tidak otomatis dibaca oleh aplikasi pada UNO Q. Gunakan `python/.env` di dalam aplikasi pada perangkat. Jangan membagikan API key atau memasukkannya ke Git; jika key terlanjur terekspos, cabut key tersebut di Google AI Studio dan buat yang baru.
+
 1. Hubungkan UNO Q ke internet lewat Wi-Fi agar dapat memasang dependensi dan mengakses Gemini. Komputer dan UNO Q harus satu jaringan jika menggunakan LAN. USB bisa digunakan untuk akses backend melalui ADB, tetapi USB saja belum tentu menyediakan internet untuk UNO Q.
 2. Aplikasi `uno-q-gemini` dibuat di `/home/arduino/ArduinoApps/uno-q-gemini` pada perangkat yang terhubung. Buka aplikasi tersebut melalui Arduino App Lab. Jika menggunakan perangkat lain, buat aplikasi baru dan salin file Python, sketch, manifest serta daftar dependensi dari folder ini.
 3. Pada perangkat, buat file `python/.env` di dalam aplikasi. Isinya:
